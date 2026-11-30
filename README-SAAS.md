@@ -31,3 +31,9 @@ Auto-scroll begins after the guest taps **BUKA JEMPUTAN**, at a gentle speed. It
 - Gallery uses direct image URLs; Drive upload integration is not yet wired.
 - Unique per-wedding WhatsApp Open Graph previews need server-side metadata generation; this static GitHub Pages version uses shared metadata.
 - Do not publish passwords or secret credentials in frontend files.
+
+## Kemas kini
+- Root GitHub Pages URL (`/`) terus ke halaman log masuk; `login.html` dan `/#register` juga berfungsi.
+- Pautan jemputan: `invite.html?w=slug` (atau `/w/slug` melalui `404.html`). Selepas Terbitkan, tetingkap pautan (Salin/Buka/WhatsApp) muncul.
+- Template baharu: `ocean` & `navy` (biru). Peta Google boleh dibenamkan (medan Embed atau auto dari alamat).
+- **Code.gs berubah: tampal semula dan Deploy → Manage deployments → Edit → New version.**
