@@ -39,6 +39,7 @@ function doPost(e){
     if(a==='createWedding') return out_(createWedding_(user,d));
     if(a==='saveDraft') return out_(saveDraft_(user,d));
     if(a==='publish') return out_(publish_(user,d));
+    if(a==='uploadImage') return out_(uploadImage_(user,d));
     if(a==='logout'){revokeSession_(d.token);return out_({ok:true});}
     throw new Error('Action tidak dikenali.');
   }catch(err){return out_({ok:false,error:String(err.message||err)});}
@@ -142,6 +143,18 @@ function rowObj_(r,n){return {row:n,wedding_id:r[0],slug:r[1],owner_id:r[2],titl
 function findUser_(email){const rows=sheet_(T.USERS).getDataRange().getValues();for(let i=1;i<rows.length;i++)if(String(rows[i][1]).toLowerCase()===email)return userObj_(rows[i]);return null;}
 function findUserById_(id){const rows=sheet_(T.USERS).getDataRange().getValues();for(let i=1;i<rows.length;i++)if(rows[i][0]===id)return userObj_(rows[i]);return null;}
 function userObj_(r){return {user_id:r[0],email:r[1],password_hash:r[2],salt:r[3],role:r[4],active:r[6]===true};}
+function authorizeDriveUploads(){ return DriveApp.getRootFolder().getName(); }
+
+function uploadImage_(user,d){
+  const img=d.image||{}; const mime=String(img.mimeType||''); if(!/^image\/(jpeg|png|webp|gif)$/.test(mime))throw new Error('Format gambar tidak disokong. Gunakan JPG, PNG atau WebP.');
+  const data=String(img.data||''); if(!data||data.length>4*1024*1024)throw new Error('Gambar kosong atau terlalu besar. Maksimum 3 MB.');
+  const bytes=Utilities.base64Decode(data); if(bytes.length>3*1024*1024)throw new Error('Gambar melebihi had 3 MB.');
+  const props=PropertiesService.getScriptProperties(); let folderId=props.getProperty('WEDDING_UPLOAD_FOLDER_ID'); let folder;
+  if(folderId){try{folder=DriveApp.getFolderById(folderId);}catch(e){folder=null;}}
+  if(!folder){folder=DriveApp.createFolder('Jemputan Uploads');folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);props.setProperty('WEDDING_UPLOAD_FOLDER_ID',folder.getId());}
+  const ext=mime==='image/png'?'png':mime==='image/webp'?'webp':mime==='image/gif'?'gif':'jpg'; const blob=Utilities.newBlob(bytes,mime,'jemputan-'+Utilities.getUuid()+'.'+ext); const file=folder.createFile(blob); file.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);
+  return {ok:true,url:'https://drive.google.com/thumbnail?id='+file.getId()+'&sz=w1600'};
+}
 function defaultContent_(title,slug){return {title,slug,design:'classic',groomName:'',brideName:'',eventDate:'',eventTime:'',venueName:'',venueAddress:'',mapsUrl:'',openingText:'Dengan izin Allah SWT, kami menjemput anda meraikan hari bahagia kami.',welcomeText:'Dengan penuh rasa kesyukuran ke hadrat Ilahi, kami ingin menjemput tuan/puan sekeluarga untuk bersama-sama meraikan hari bahagia kami. Kehadiran dan doa restu anda amat kami hargai.',invitationText:'Kehadiran dan doa restu anda amat kami hargai.',musicUrl:'',gallery:[],theme:{forest:'#294637',sage:'#71866c',cream:'#f7f3e9',gold:'#b99b60'}};}
 function validateContent_(c){if(!c||typeof c!=='object')throw new Error('Kandungan tidak sah.');const out=defaultContent_(clean_(c.title,120),slugify_(c.slug||'wedding'));['groomName','brideName','eventDate','eventTime','venueName','venueAddress','mapsUrl','openingText','welcomeText','invitationText','musicUrl','mapsEmbed','coverTitle','coverTagline','bismillah','heroImage'].forEach(k=>out[k]=clean_(c[k],k==='mapsEmbed'?2000:k==='welcomeText'||k==='invitationText'?1200:500));['showMap','showRsvp','showGallery','showWishes','musicOff'].forEach(k=>out[k]=c[k]===undefined?k!=='musicOff':!!c[k]);out.design=['classic','botanical','modern','royal','minimal','ocean','navy'].includes(c.design)?c.design:'classic';Object.assign(out,mapCoords_(out.mapsUrl));out.gallery=Array.isArray(c.gallery)?c.gallery.slice(0,12).map(x=>clean_(x,1000)):[];if(c.theme&&typeof c.theme==='object')Object.keys(out.theme).forEach(k=>{if(/^#[0-9a-fA-F]{6}$/.test(c.theme[k]||''))out.theme[k]=c.theme[k];});return out;}
 function ensure_(ss,n,h){let s=ss.getSheetByName(n);if(!s)s=ss.insertSheet(n);if(!s.getLastRow())s.appendRow(h);}
