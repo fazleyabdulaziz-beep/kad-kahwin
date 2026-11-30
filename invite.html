@@ -144,23 +144,42 @@ button,input,select,textarea{font:inherit}.hidden{display:none!important}.site{d
  .couple-section:after{right:-110px;bottom:-45px}
 }
 
+
+/* ===== Custom Floral Cover · first impression ===== */
+body.design-customFloral{--custom-bg:#fff8f5;--custom-accent:#bd7f8b;--custom-text:#49343b}
+ .floral-cover{background:var(--custom-bg,#fff8f5);min-height:100svh;display:grid;place-items:center;padding:26px 16px;overflow:hidden;position:relative}
+body.design-customFloral .floral-cover{background:var(--custom-bg)}
+ .floral-cover:before,.floral-cover:after{content:"";position:absolute;width:220px;height:360px;background:url("./assets/pink-rose-corner.png") center/contain no-repeat;opacity:.52;pointer-events:none}
+ .floral-cover:before{left:-95px;top:-35px}
+ .floral-cover:after{right:-105px;bottom:-50px;transform:rotate(180deg)}
+.floral-cover-inner{width:min(100%,680px);text-align:center;position:relative;z-index:1}
+.floral-cover-frame{position:relative;width:min(100%,610px);aspect-ratio:1/1;margin:0 auto;filter:drop-shadow(0 20px 30px rgba(87,54,60,.14))}
+.cover-floral-art{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;z-index:3;pointer-events:none}
+.cover-portrait{position:absolute;overflow:hidden;border-radius:50%;background:linear-gradient(145deg,#f6dfe0,#d8e0e7);z-index:1}
+.cover-portrait img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .65s ease}
+.cover-portrait img.loaded{opacity:1}
+.cover-portrait-groom{left:8.75%;top:11.25%;width:47.5%;height:47.5%}
+.cover-portrait-bride{left:42.1%;top:30.4%;width:47.5%;height:47.5%}
+.cover-couple-names{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:5px auto 0;color:var(--custom-text,var(--ink));font:500 clamp(1.8rem,5vw,3.1rem)/1.1 "Cormorant Garamond",serif}
+.cover-couple-names i{font:italic 1.2em "Playfair Display",serif;color:var(--custom-accent,var(--gold))}
+.cover-invite-label{margin:13px auto 0;color:var(--custom-text,var(--muted));font-size:.68rem;letter-spacing:.15em;line-height:1.7}
+body.design-customFloral .open-btn{background:var(--custom-accent,#bd7f8b);color:white;border:0;border-radius:999px;padding:14px 30px;box-shadow:0 10px 24px rgba(189,127,139,.3)}
+@media(max-width:600px){.floral-cover-frame{width:min(100%,520px)}.cover-couple-names{gap:8px}.cover-invite-label{font-size:.6rem;letter-spacing:.1em}}
+
 </style>
 </head>
 <body>
 <div id="loader"><div class="ring"></div></div>
-<section class="cover" id="cover">
- <div class="envelope-wrap">
-  <div class="envelope">
-   <div class="seal">F&amp;Z</div>
-   <div class="ornament bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-   <p>DENGAN PENUH KESYUKURAN</p>
-   <h1 id="coverTitle">Jemputan
-Walimatulurus</h1>
-   <div class="divider">❧</div>
-   <p id="coverNames">FAZLEY &amp; ZULAIKHA</p>
-   <button class="btn open-btn" id="openInvite" type="button">BUKA JEMPUTAN</button>
+<section class="cover floral-cover" id="cover">
+ <div class="floral-cover-inner fade">
+  <div class="floral-cover-frame">
+   <div class="cover-portrait cover-portrait-groom"><img id="coverHusbandPhoto" alt="Foto pengantin lelaki"></div>
+   <div class="cover-portrait cover-portrait-bride"><img id="coverWifePhoto" alt="Foto pengantin perempuan"></div>
+   <img class="cover-floral-art" src="./assets/floral-couple-frame-clean.png" alt="" aria-hidden="true">
   </div>
-  <p id="coverTagline">SATU IKATAN · SEBUAH DOA · SELAMANYA</p>
+  <div class="cover-couple-names"><span id="coverGroomName">Nama Pengantin Lelaki</span><i>&</i><span id="coverBrideName">Nama Pengantin Perempuan</span></div>
+  <p class="cover-invite-label" id="coverInviteLabel">DENGAN PENUH KESYUKURAN, KAMI MENJEMPUT ANDA</p>
+  <button class="btn open-btn" id="openInvite" type="button">BUKA JEMPUTAN</button>
  </div>
 </section>
 <main class="site" id="site">
