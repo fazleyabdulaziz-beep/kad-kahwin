@@ -21,11 +21,13 @@
  function reveal(){const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}}),{threshold:.1});document.querySelectorAll('.section .inner>*,.detail,.photo').forEach(el=>{if(el.classList.contains('rv'))return;el.classList.add('rv');io.observe(el);});}
  function render(){const c=wedding,theme=c.theme||{};extra(c);
  set('coverGroomName',c.groomName||'Nama Pengantin Lelaki');set('coverBrideName',c.brideName||'Nama Pengantin Perempuan');
- [['husbandPhoto','coverHusbandPhoto'],['wifePhoto','coverWifePhoto']].forEach(([key,id])=>{
+ [['husbandPhoto','heroHusbandPhoto'],['wifePhoto','heroWifePhoto']].forEach(([key,id])=>{
   const img=$(id);if(!img)return;img.classList.remove('loaded');
   if(c[key]){img.onload=()=>img.classList.add('loaded');img.onerror=()=>img.classList.remove('loaded');img.src=c[key];}
   else{img.removeAttribute('src');}
  });
+ set('heroGroomName',c.groomName||'Nama Pengantin Lelaki');
+ set('heroBrideName',c.brideName||'Nama Pengantin Perempuan');
 
  
  {const rs=document.documentElement.style;rs.setProperty('--custom-bg',theme.customBg||'#fff8f5');rs.setProperty('--custom-accent',theme.customAccent||'#bd7f8b');rs.setProperty('--custom-text',theme.customText||'#49343b');}
