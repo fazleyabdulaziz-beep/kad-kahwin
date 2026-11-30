@@ -21,3 +21,14 @@
 
 ## Peta
 Masukkan pautan Google Maps di ruangan Pautan Google Maps. Jika pautan pendek tidak dapat ditukar kepada koordinat, sistem cuba paparkan peta carian berdasarkan Nama lokasi + Alamat lokasi. Semak alamat/venue sebelum publish.
+
+
+## Navigasi Google Maps (kemas kini)
+Butang lokasi menggunakan Google Maps Directions URL. Destinasi diisi dengan koordinat jika tersedia, jika tidak nama dan alamat venue. Google Maps akan menggunakan lokasi semasa tetamu sebagai titik mula apabila kebenaran lokasi tersedia; tetamu masih perlu menekan Start untuk memulakan navigasi.
+
+
+## V2.2 Design refresh
+- Premium editorial wedding visual refresh for dashboard and invitation page.
+- Improved spacing, typography, section hierarchy, cards, controls and responsive layouts.
+- Added progressive scroll-reveal animations with reduced-motion accessibility support.
+- Existing form IDs, app scripts, upload flow, map links and SaaS backend integration are retained.
