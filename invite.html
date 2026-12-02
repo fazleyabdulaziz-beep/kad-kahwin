@@ -375,33 +375,55 @@ body.design-customFloral .floral-cover .open-btn:active{transform:translate(-50%
 @media(prefers-reduced-motion:reduce){body.design-customFloral .floral-cover .open-btn{transition:none!important}}
 
 
-/* ===== V4.8 Typography sync: opening cover matches the first invitation page ===== */
+/* ===== V4.9: one shared font definition for names on cover + first page ===== */
+/* The actual name spans are explicitly targeted so inherited/older cover rules
+   cannot leave the opening screen using a legacy typeface. */
 body.design-customFloral .cover-couple-names,
-body.design-customFloral .hero-couple-names{
-  font-family:"Cormorant Garamond", Georgia, serif !important;
-  font-weight:500;
-  font-style:normal;
-  font-kerning:normal;
-  text-rendering:optimizeLegibility;
+body.design-customFloral .hero-couple-names {
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-weight: 500 !important;
+  font-style: normal !important;
+  font-kerning: normal;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
-body.design-customFloral .cover-couple-names i,
-body.design-customFloral .hero-couple-names i{
-  font-family:"Playfair Display", "Cormorant Garamond", Georgia, serif !important;
-  font-style:italic;
-  font-weight:400;
-  font-kerning:normal;
-  text-rendering:optimizeLegibility;
+body.design-customFloral .cover-couple-names > .couple-name-text,
+body.design-customFloral .hero-couple-names > .couple-name-text {
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-weight: 500 !important;
+  font-style: normal !important;
+  font-kerning: normal;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
 }
-/* Keep the decorative labels and Arabic calligraphy in the same font families
-   used by the first page: DM Sans for labels and Amiri for Bismillah. */
+body.design-customFloral .cover-couple-names > .couple-name-connector,
+body.design-customFloral .hero-couple-names > .couple-name-connector {
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+/* Apply the same name typeface even while a theme class is being hydrated. */
+.couple-name-text {
+  font-family: "Cormorant Garamond", Georgia, serif !important;
+  font-weight: 500 !important;
+  font-style: normal !important;
+  font-synthesis: none;
+}
+.couple-name-connector {
+  font-family: "Playfair Display", "Cormorant Garamond", Georgia, serif !important;
+  font-style: italic !important;
+  font-weight: 400 !important;
+}
 body.design-customFloral #coverTitle,
 body.design-customFloral #coverTagline,
-body.design-customFloral .floral-cover .open-btn{
-  font-family:"DM Sans", Arial, sans-serif;
+body.design-customFloral .floral-cover .open-btn {
+  font-family: "DM Sans", Arial, sans-serif;
 }
 body.design-customFloral #coverBismillah,
-body.design-customFloral .hero .bismillah{
-  font-family:"Amiri", "Cormorant Garamond", serif;
+body.design-customFloral .hero .bismillah {
+  font-family: "Amiri", "Cormorant Garamond", serif;
 }
 
 </style>
@@ -412,7 +434,7 @@ body.design-customFloral .hero .bismillah{
  <div class="floral-cover-inner fade">
   <div class="cover-bismillah bismillah" id="coverBismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
   <p class="cover-invite-label" id="coverTitle">JEMPUTAN WALIMATULURUS</p>
-  <div class="cover-couple-names"><span id="coverGroomName">Nama Pengantin Lelaki</span><i>&</i><span id="coverBrideName">Nama Pengantin Perempuan</span></div>
+  <div class="cover-couple-names"><span class="couple-name-text" id="coverGroomName">Nama Pengantin Lelaki</span><i class="couple-name-connector">&</i><span class="couple-name-text" id="coverBrideName">Nama Pengantin Perempuan</span></div>
   <p class="cover-invite-label" id="coverTagline">DENGAN PENUH KESYUKURAN, KAMI MENJEMPUT ANDA</p>
   <button class="btn open-btn" id="openInvite" type="button"><span id="coverButtonText">BUKA JEMPUTAN</span></button>
  </div>
@@ -423,7 +445,7 @@ body.design-customFloral .hero .bismillah{
    <img class="hero-couple-art" src="./assets/floral-couple-integrated.png" alt="Rekaan floral pasangan pengantin dalam dua bingkai bulat">
   </div>
   <div class="hero-card">
-   <div class="hero-couple-names"><span id="heroGroomName">Nama Pengantin Lelaki</span><i>&</i><span id="heroBrideName">Nama Pengantin Perempuan</span></div>
+   <div class="hero-couple-names"><span class="couple-name-text" id="heroGroomName">Nama Pengantin Lelaki</span><i class="couple-name-connector">&</i><span class="couple-name-text" id="heroBrideName">Nama Pengantin Perempuan</span></div>
    <div class="ornament bismillah" style="--i:0">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
    <p class="tag" style="--i:1">WALIMATULURUS</p>
    
