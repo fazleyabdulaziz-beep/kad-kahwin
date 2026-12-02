@@ -22,18 +22,6 @@ function setup(){
   }
   return 'Setup complete. Configure Script Properties and run setup again to create the platform admin.';
 }
-function doGet(e){
-  const p=(e&&e.parameter)||{};
-  if(p.action==='shareMeta'){
-    try{
-      const result=publicWedding_(p.slug);
-      const w=result.wedding||{};
-      return out_({ok:true,wedding:{slug:w.slug||p.slug,title:w.title||'',groomName:w.groomName||'',brideName:w.brideName||'',coverTitle:w.coverTitle||'',coverTagline:w.coverTagline||'',eventDate:w.eventDate||'',venueName:w.venueName||'',venueAddress:w.venueAddress||'',shareImageUrl:w.shareImageUrl||'',shareVersion:w.shareVersion||''}});
-    }catch(err){return out_({ok:false,error:String(err.message||err)});}
-  }
-  return ContentService.createTextOutput('Jemputan API is running.').setMimeType(ContentService.MimeType.TEXT);
-}
-
 function doPost(e){
   try{
     const d=JSON.parse((e&&e.postData&&e.postData.contents)||'{}');
@@ -124,10 +112,8 @@ function saveDraft_(user,d){
 function publish_(user,d){
   const row=findWedding_(d.weddingId); assertAccess_(user,row);
   const sh=sheet_(T.WEDDINGS); const draft=JSON.parse(sh.getRange(row.row,5).getValue()||'{}');
-  if(!draft.shareVersion)draft.shareVersion=String(Date.now());
-  sh.getRange(row.row,5).setValue(JSON.stringify(draft));
   sh.getRange(row.row,6).setValue(JSON.stringify(draft)); sh.getRange(row.row,7).setValue('published'); sh.getRange(row.row,9).setValue(new Date());
-  return {ok:true,slug:row.slug,shareVersion:draft.shareVersion,shareImageUrl:draft.shareImageUrl||''};
+  return {ok:true,slug:row.slug};
 }
 function publicWedding_(slug){
   const row=findWeddingBySlug_(slug); if(!row||row.status!=='published'||!row.published_json) throw new Error('Jemputan tidak dijumpai atau belum diterbitkan.');
@@ -169,8 +155,8 @@ function uploadImage_(user,d){
   const ext=mime==='image/png'?'png':mime==='image/webp'?'webp':mime==='image/gif'?'gif':'jpg'; const blob=Utilities.newBlob(bytes,mime,'jemputan-'+Utilities.getUuid()+'.'+ext); const file=folder.createFile(blob); file.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);
   return {ok:true,url:'https://drive.google.com/thumbnail?id='+file.getId()+'&sz=w2400'};
 }
-function defaultContent_(title,slug){return {title,slug,design:'classic',groomName:'',brideName:'',eventDate:'',eventTime:'',venueName:'',venueAddress:'',mapsUrl:'',openingText:'Dengan izin Allah SWT, kami menjemput anda meraikan hari bahagia kami.',welcomeText:'Dengan penuh rasa kesyukuran ke hadrat Ilahi, kami ingin menjemput tuan/puan sekeluarga untuk bersama-sama meraikan hari bahagia kami. Kehadiran dan doa restu anda amat kami hargai.',invitationText:'Kehadiran dan doa restu anda amat kami hargai.',coverTitle:'JEMPUTAN WALIMATULURUS',coverTagline:'DENGAN PENUH KESYUKURAN, KAMI MENJEMPUT ANDA',bismillah:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',coverButtonText:'BUKA JEMPUTAN',musicUrl:'',shareImageUrl:'',shareVersion:'',gallery:[],theme:{forest:'#294637',sage:'#71866c',cream:'#f7f3e9',gold:'#b99b60',customBg:'#EAF3FA',customAccent:'#5E83A5',customText:'#294B68'}};}
-function validateContent_(c){if(!c||typeof c!=='object')throw new Error('Kandungan tidak sah.');const out=defaultContent_(clean_(c.title,120),slugify_(c.slug||'wedding'));['groomName','brideName','eventDate','eventTime','venueName','venueAddress','mapsUrl','openingText','welcomeText','invitationText','musicUrl','mapsEmbed','coverTitle','coverTagline','bismillah','coverButtonText','heroImage','husbandPhoto','wifePhoto','shareImageUrl','shareVersion'].forEach(k=>out[k]=c[k]===undefined?out[k]:clean_(c[k],k==='mapsEmbed'?2000:1000));['showMap','showRsvp','showGallery','showWishes','musicOff'].forEach(k=>out[k]=c[k]===undefined?k!=='musicOff':!!c[k]);out.design=['classic','botanical','modern','royal','minimal','ocean','navy','customFloral'].includes(c.design)?c.design:'classic';Object.assign(out,mapCoords_(out.mapsUrl));out.gallery=Array.isArray(c.gallery)?c.gallery.slice(0,12).map(x=>clean_(x,1000)):[];if(c.theme&&typeof c.theme==='object')Object.keys(out.theme).forEach(k=>{if(/^#[0-9a-fA-F]{6}$/.test(c.theme[k]||''))out.theme[k]=c.theme[k];});return out;}
+function defaultContent_(title,slug){return {title,slug,design:'classic',groomName:'',brideName:'',eventDate:'',eventTime:'',venueName:'',venueAddress:'',mapsUrl:'',openingText:'Dengan izin Allah SWT, kami menjemput anda meraikan hari bahagia kami.',welcomeText:'Dengan penuh rasa kesyukuran ke hadrat Ilahi, kami ingin menjemput tuan/puan sekeluarga untuk bersama-sama meraikan hari bahagia kami. Kehadiran dan doa restu anda amat kami hargai.',invitationText:'Kehadiran dan doa restu anda amat kami hargai.',musicUrl:'',gallery:[],theme:{forest:'#294637',sage:'#71866c',cream:'#f7f3e9',gold:'#b99b60',customBg:'#fff8f5',customAccent:'#bd7f8b',customText:'#49343b'}};}
+function validateContent_(c){if(!c||typeof c!=='object')throw new Error('Kandungan tidak sah.');const out=defaultContent_(clean_(c.title,120),slugify_(c.slug||'wedding'));['groomName','brideName','eventDate','eventTime','venueName','venueAddress','mapsUrl','openingText','welcomeText','invitationText','musicUrl','mapsEmbed','coverTitle','coverTagline','bismillah','heroImage','husbandPhoto','wifePhoto'].forEach(k=>out[k]=clean_(c[k],k==='mapsEmbed'?2000:1000));['showMap','showRsvp','showGallery','showWishes','musicOff'].forEach(k=>out[k]=c[k]===undefined?k!=='musicOff':!!c[k]);out.design=['classic','botanical','modern','royal','minimal','ocean','navy','customFloral'].includes(c.design)?c.design:'classic';Object.assign(out,mapCoords_(out.mapsUrl));out.gallery=Array.isArray(c.gallery)?c.gallery.slice(0,12).map(x=>clean_(x,1000)):[];if(c.theme&&typeof c.theme==='object')Object.keys(out.theme).forEach(k=>{if(/^#[0-9a-fA-F]{6}$/.test(c.theme[k]||''))out.theme[k]=c.theme[k];});return out;}
 function ensure_(ss,n,h){let s=ss.getSheetByName(n);if(!s)s=ss.insertSheet(n);if(!s.getLastRow())s.appendRow(h);}
 function sheet_(n){const s=SpreadsheetApp.getActive().getSheetByName(n);if(!s)throw new Error('Run setup() first. Missing '+n);return s;}
 function hash_(v,s){const bytes=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(s)+'|'+String(v));return bytes.map(b=>(b+256).toString(16).slice(-2)).join('');}
