@@ -17,7 +17,7 @@
 <link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="apple-touch-icon" href="./og-image.png">
 <title>Jemputan — Digital Wedding Invitation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Amiri&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=DM+Sans:wght@400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
 <style>
 /* Semua warna datang daripada token design. Tukar design = semua warna ikut. */
 :root{--bg:#f6f2e8;--bg2:#ece7d6;--surface:#fffdf8;--ink:#24352b;--muted:#69756a;--accent:#2a4a39;--accent2:#4d6e55;--on-accent:#fffdf4;--gold:#b8995a;--dark:#1f3a2c;--on-dark:#f4efe0;--line:#dcd3b8;--cover:#dfe7d6;--cin:#2a4a39;--fd:"Cormorant Garamond",serif;--fb:"DM Sans",sans-serif;--r:4px;--rb:999px}
@@ -374,6 +374,36 @@ body.design-customFloral .floral-cover .open-btn:active{transform:translate(-50%
 }
 @media(prefers-reduced-motion:reduce){body.design-customFloral .floral-cover .open-btn{transition:none!important}}
 
+
+/* ===== V4.8 Typography sync: opening cover matches the first invitation page ===== */
+body.design-customFloral .cover-couple-names,
+body.design-customFloral .hero-couple-names{
+  font-family:"Cormorant Garamond", Georgia, serif !important;
+  font-weight:500;
+  font-style:normal;
+  font-kerning:normal;
+  text-rendering:optimizeLegibility;
+}
+body.design-customFloral .cover-couple-names i,
+body.design-customFloral .hero-couple-names i{
+  font-family:"Playfair Display", "Cormorant Garamond", Georgia, serif !important;
+  font-style:italic;
+  font-weight:400;
+  font-kerning:normal;
+  text-rendering:optimizeLegibility;
+}
+/* Keep the decorative labels and Arabic calligraphy in the same font families
+   used by the first page: DM Sans for labels and Amiri for Bismillah. */
+body.design-customFloral #coverTitle,
+body.design-customFloral #coverTagline,
+body.design-customFloral .floral-cover .open-btn{
+  font-family:"DM Sans", Arial, sans-serif;
+}
+body.design-customFloral #coverBismillah,
+body.design-customFloral .hero .bismillah{
+  font-family:"Amiri", "Cormorant Garamond", serif;
+}
+
 </style>
 </head>
 <body>
@@ -443,5 +473,5 @@ body.design-customFloral .floral-cover .open-btn:active{transform:translate(-50%
 <button class="auto-scroll" id="autoScrollBtn" type="button" aria-pressed="true" style="display:none">Auto scroll: ON</button>
 <button class="music" id="musicBtn" type="button" aria-label="Mainkan muzik" title="Muzik" style="display:none"><b>♫</b><span class="eq"><i></i><i></i><i></i><i></i></span></button>
 <audio id="bgMusic" loop preload="metadata" playsinline></audio>
-<script src="saas-config.js?v=47"></script><script src="public.js?v=47"></script>
+<script src="saas-config.js?v=48"></script><script src="public.js?v=48"></script>
 </body></html>
