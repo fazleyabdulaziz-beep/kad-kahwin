@@ -307,6 +307,73 @@ body.design-customFloral .divider:before,body.design-customFloral .divider:after
  body.design-customFloral .floral-cover .open-btn{transition:none!important}
 }
 
+
+
+/* ===== V4.6: Canva Blue Serenity cover — editable HTML text over layered artwork ===== */
+body.design-customFloral .cover.floral-cover{
+ min-height:100svh;height:100svh;padding:0;display:block;position:relative;isolation:isolate;overflow:hidden;
+ background:#EAF3FA url('./assets/canva-blue-opening-art.svg') center center/cover no-repeat;
+}
+body.design-customFloral .cover.floral-cover:before,
+body.design-customFloral .cover.floral-cover:after{content:none!important;display:none!important}
+body.design-customFloral .floral-cover-inner{
+ position:relative;width:min(100%,760px);height:100svh;min-height:680px;margin:0 auto;padding:0;
+ background:transparent;border:0;border-radius:0;outline:0;outline-offset:0;box-shadow:none;
+ -webkit-backdrop-filter:none;backdrop-filter:none;animation:none;overflow:hidden;
+}
+body.design-customFloral .floral-cover-inner:before,
+body.design-customFloral .floral-cover-inner:after{content:none!important;display:none!important}
+body.design-customFloral .cover-bismillah{
+ position:absolute;top:15.7%;left:5%;width:90%;margin:0;color:#355B78;
+ font-family:"Amiri",serif;font-size:clamp(1.2rem,3.7vw,2.05rem);line-height:1.6;
+ text-shadow:0 1px 0 rgba(255,255,255,.8)
+}
+body.design-customFloral #coverTitle{
+ position:absolute;top:31.4%;left:8%;width:84%;margin:0;color:#466C87;
+ font-size:clamp(.72rem,2.4vw,1.1rem);letter-spacing:.2em;line-height:1.5;
+ text-shadow:0 1px 0 rgba(255,255,255,.8)
+}
+body.design-customFloral .cover-couple-names{
+ position:absolute;top:38.4%;left:5%;width:90%;margin:0;display:flex;flex-direction:column;align-items:center;
+ justify-content:center;gap:3px;color:#2F526D;font-family:var(--fd,"Cormorant Garamond",serif);
+ font-size:clamp(2.35rem,8.2vw,5.1rem);line-height:.94;font-weight:500;letter-spacing:-.025em;
+ text-shadow:0 2px 0 rgba(255,255,255,.5);text-wrap:balance
+}
+body.design-customFloral .cover-couple-names span{display:block;max-width:100%;overflow-wrap:anywhere}
+body.design-customFloral .cover-couple-names i{display:block;margin:6px 0 4px;color:#B69A68;font-size:.68em;font-style:italic;line-height:1}
+body.design-customFloral #coverTagline{
+ position:absolute;top:66.1%;left:9%;width:82%;margin:0;color:#486C86;
+ font-size:clamp(.64rem,1.8vw,.86rem);font-weight:600;letter-spacing:.14em;line-height:1.8;
+ text-shadow:0 1px 0 rgba(255,255,255,.7)
+}
+body.design-customFloral .floral-cover .open-btn{
+ position:absolute;top:77.2%;left:50%;transform:translateX(-50%);margin:0;min-width:225px;
+ padding:15px 30px;color:#F9FCFF;background:linear-gradient(135deg,#6F94B4,#456E91 62%,#345977);
+ border:1px solid rgba(193,166,113,.95);border-radius:999px;font-family:var(--fb,"DM Sans",sans-serif);
+ font-size:.73rem;font-weight:700;letter-spacing:.17em;text-transform:uppercase;
+ box-shadow:0 12px 28px rgba(40,75,105,.24),inset 0 1px 0 rgba(255,255,255,.4);
+ transition:transform .25s ease,filter .25s ease,box-shadow .25s ease
+}
+body.design-customFloral .floral-cover .open-btn:after{content:"→";font-size:1.1rem;font-weight:400;opacity:.9;transition:transform .25s}
+body.design-customFloral .floral-cover .open-btn:hover{transform:translate(-50%,-3px);filter:saturate(1.08);box-shadow:0 17px 34px rgba(40,75,105,.3)}
+body.design-customFloral .floral-cover .open-btn:hover:after{transform:translateX(4px)}
+body.design-customFloral .floral-cover .open-btn:active{transform:translate(-50%,0) scale(.985)}
+@media(max-width:640px){
+ body.design-customFloral .floral-cover-inner{width:100%;min-height:620px}
+ body.design-customFloral .cover-couple-names{font-size:clamp(2.15rem,9.2vw,3.7rem);line-height:.98}
+ body.design-customFloral #coverTitle{font-size:.68rem;letter-spacing:.16em}
+ body.design-customFloral #coverTagline{font-size:.61rem;letter-spacing:.105em}
+ body.design-customFloral .floral-cover .open-btn{min-width:205px;padding:14px 23px}
+}
+@media(max-height:720px){
+ body.design-customFloral .cover-bismillah{top:12%}
+ body.design-customFloral #coverTitle{top:28%}
+ body.design-customFloral .cover-couple-names{top:35%}
+ body.design-customFloral #coverTagline{top:65%}
+ body.design-customFloral .floral-cover .open-btn{top:77%}
+}
+@media(prefers-reduced-motion:reduce){body.design-customFloral .floral-cover .open-btn{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -376,5 +443,5 @@ body.design-customFloral .divider:before,body.design-customFloral .divider:after
 <button class="auto-scroll" id="autoScrollBtn" type="button" aria-pressed="true" style="display:none">Auto scroll: ON</button>
 <button class="music" id="musicBtn" type="button" aria-label="Mainkan muzik" title="Muzik" style="display:none"><b>♫</b><span class="eq"><i></i><i></i><i></i><i></i></span></button>
 <audio id="bgMusic" loop preload="metadata" playsinline></audio>
-<script src="saas-config.js?v=45"></script><script src="public.js?v=45"></script>
+<script src="saas-config.js?v=47"></script><script src="public.js?v=47"></script>
 </body></html>

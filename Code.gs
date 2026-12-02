@@ -157,17 +157,30 @@ function rowObj_(r,n){return {row:n,wedding_id:r[0],slug:r[1],owner_id:r[2],titl
 function findUser_(email){const rows=sheet_(T.USERS).getDataRange().getValues();for(let i=1;i<rows.length;i++)if(String(rows[i][1]).toLowerCase()===email)return userObj_(rows[i]);return null;}
 function findUserById_(id){const rows=sheet_(T.USERS).getDataRange().getValues();for(let i=1;i<rows.length;i++)if(rows[i][0]===id)return userObj_(rows[i]);return null;}
 function userObj_(r){return {user_id:r[0],email:r[1],password_hash:r[2],salt:r[3],role:r[4],active:r[6]===true};}
-function authorizeDriveUploads(){ return DriveApp.getRootFolder().getName(); }
+function authorizeDriveUploads(){
+  const props=PropertiesService.getScriptProperties();let folderId=props.getProperty('WEDDING_UPLOAD_FOLDER_ID'),folder=null;
+  if(folderId){try{folder=DriveApp.getFolderById(folderId);}catch(e){folder=null;}}
+  if(!folder){folder=DriveApp.createFolder('Jemputan Uploads');props.setProperty('WEDDING_UPLOAD_FOLDER_ID',folder.getId());}
+  folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);
+  return 'Google Drive upload folder is ready: '+folder.getName();
+}
 
 function uploadImage_(user,d){
-  const img=d.image||{}; const mime=String(img.mimeType||''); if(!/^image\/(jpeg|png|webp|gif)$/.test(mime))throw new Error('Format gambar tidak disokong. Gunakan JPG, PNG atau WebP.');
-  const data=String(img.data||''); if(!data||data.length>4*1024*1024)throw new Error('Gambar kosong atau terlalu besar. Maksimum 3 MB.');
-  const bytes=Utilities.base64Decode(data); if(bytes.length>3*1024*1024)throw new Error('Gambar melebihi had 3 MB.');
-  const props=PropertiesService.getScriptProperties(); let folderId=props.getProperty('WEDDING_UPLOAD_FOLDER_ID'); let folder;
+  const img=d.image||{},mime=String(img.mimeType||'');
+  if(!/^image\/(jpeg|png|webp|gif)$/.test(mime))throw new Error('Format gambar tidak disokong. Sila gunakan JPG, PNG atau WebP.');
+  const data=String(img.data||'');
+  if(!data||data.length>4*1024*1024)throw new Error('Data gambar kosong atau terlalu besar. Cuba pilih gambar yang lebih kecil.');
+  const bytes=Utilities.base64Decode(data);
+  if(bytes.length>3*1024*1024)throw new Error('Gambar selepas pemprosesan masih melebihi 3 MB.');
+  const props=PropertiesService.getScriptProperties();let folderId=props.getProperty('WEDDING_UPLOAD_FOLDER_ID'),folder=null;
   if(folderId){try{folder=DriveApp.getFolderById(folderId);}catch(e){folder=null;}}
-  if(!folder){folder=DriveApp.createFolder('Jemputan Uploads');folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);props.setProperty('WEDDING_UPLOAD_FOLDER_ID',folder.getId());}
-  const ext=mime==='image/png'?'png':mime==='image/webp'?'webp':mime==='image/gif'?'gif':'jpg'; const blob=Utilities.newBlob(bytes,mime,'jemputan-'+Utilities.getUuid()+'.'+ext); const file=folder.createFile(blob); file.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);
-  return {ok:true,url:'https://drive.google.com/thumbnail?id='+file.getId()+'&sz=w2400'};
+  if(!folder){folder=DriveApp.createFolder('Jemputan Uploads');props.setProperty('WEDDING_UPLOAD_FOLDER_ID',folder.getId());}
+  try{folder.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);}catch(e){throw new Error('Google Drive tidak membenarkan perkongsian imej awam. Semak tetapan perkongsian akaun Google Workspace anda.');}
+  const ext=mime==='image/png'?'png':mime==='image/webp'?'webp':mime==='image/gif'?'gif':'jpg';
+  const blob=Utilities.newBlob(bytes,mime,'jemputan-'+Utilities.getUuid()+'.'+ext),file=folder.createFile(blob);
+  try{file.setSharing(DriveApp.Access.ANYONE_WITH_LINK,DriveApp.Permission.VIEW);}catch(e){try{file.setTrashed(true);}catch(ignore){}throw new Error('Gambar telah dimuat naik tetapi akses awam Google Drive ditolak. Benarkan Anyone with the link untuk folder Jemputan Uploads.');}
+  const id=file.getId();
+  return {ok:true,url:'https://drive.google.com/uc?export=view&id='+id,thumbnailUrl:'https://drive.google.com/thumbnail?id='+id+'&sz=w1600',id:id};
 }
 function defaultContent_(title,slug){return {title,slug,design:'classic',groomName:'',brideName:'',eventDate:'',eventTime:'',venueName:'',venueAddress:'',mapsUrl:'',openingText:'Dengan izin Allah SWT, kami menjemput anda meraikan hari bahagia kami.',welcomeText:'Dengan penuh rasa kesyukuran ke hadrat Ilahi, kami ingin menjemput tuan/puan sekeluarga untuk bersama-sama meraikan hari bahagia kami. Kehadiran dan doa restu anda amat kami hargai.',invitationText:'Kehadiran dan doa restu anda amat kami hargai.',coverTitle:'JEMPUTAN WALIMATULURUS',coverTagline:'DENGAN PENUH KESYUKURAN, KAMI MENJEMPUT ANDA',bismillah:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',coverButtonText:'BUKA JEMPUTAN',musicUrl:'',shareImageUrl:'',shareVersion:'',gallery:[],theme:{forest:'#294637',sage:'#71866c',cream:'#f7f3e9',gold:'#b99b60',customBg:'#EAF3FA',customAccent:'#5E83A5',customText:'#294B68'}};}
 function validateContent_(c){if(!c||typeof c!=='object')throw new Error('Kandungan tidak sah.');const out=defaultContent_(clean_(c.title,120),slugify_(c.slug||'wedding'));['groomName','brideName','eventDate','eventTime','venueName','venueAddress','mapsUrl','openingText','welcomeText','invitationText','musicUrl','mapsEmbed','coverTitle','coverTagline','bismillah','coverButtonText','heroImage','husbandPhoto','wifePhoto','shareImageUrl','shareVersion'].forEach(k=>out[k]=c[k]===undefined?out[k]:clean_(c[k],k==='mapsEmbed'?2000:1000));['showMap','showRsvp','showGallery','showWishes','musicOff'].forEach(k=>out[k]=c[k]===undefined?k!=='musicOff':!!c[k]);out.design=['classic','botanical','modern','royal','minimal','ocean','navy','customFloral'].includes(c.design)?c.design:'classic';Object.assign(out,mapCoords_(out.mapsUrl));out.gallery=Array.isArray(c.gallery)?c.gallery.slice(0,12).map(x=>clean_(x,1000)):[];if(c.theme&&typeof c.theme==='object')Object.keys(out.theme).forEach(k=>{if(/^#[0-9a-fA-F]{6}$/.test(c.theme[k]||''))out.theme[k]=c.theme[k];});return out;}

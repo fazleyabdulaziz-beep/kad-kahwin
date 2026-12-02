@@ -2,7 +2,7 @@
  const cfg=window.SAAS_CONFIG||{}, $=id=>document.getElementById(id);let token=sessionStorage.getItem('jemputan_token')||localStorage.getItem('jemputan_token')||'',me=null,current=null,content={};
  const K=['groomName','brideName','eventDate','eventTime','venueName','venueAddress','mapsUrl','title','slug','openingText','welcomeText','invitationText','musicUrl','mapsEmbed','coverTitle','coverTagline','bismillah','coverButtonText','heroImage','shareImageUrl','shareVersion'],B=['showMap','showRsvp','showGallery','showWishes','musicOff'];let pend=0;const bar=on=>{pend+=on?1:-1;$('bar').className=pend>0?'on':'end';};const store=t=>{sessionStorage.setItem('jemputan_token',t);if($('remember')&&$('remember').checked)localStorage.setItem('jemputan_token',t);},clearTok=()=>{sessionStorage.removeItem('jemputan_token');localStorage.removeItem('jemputan_token');};const busy=async(b,t,fn)=>{const o=b.textContent;b.disabled=true;b.textContent=t;try{return await fn();}finally{b.disabled=false;b.textContent=o;}};const pubUrl=s=>(cfg.PUBLIC_BASE_URL||new URL('./',location.href).href).replace(/\?.*$/,'').replace(/\/?$/,'/')+'invite.html?w='+encodeURIComponent(s)+'&share=v4';
  const shareUrl=(s,v)=>cfg.SHARE_BASE_URL?cfg.SHARE_BASE_URL.replace(/\/?$/,'/')+encodeURIComponent(s)+'?v='+encodeURIComponent(v||Date.now()):pubUrl(s);
- const call=async(action,data={})=>{bar(1);try{return await call0(action,data);}finally{bar(0);}};const call0=async(action,data={})=>{if(!cfg.API_URL||cfg.API_URL.includes('PASTE_'))throw new Error('Masukkan Apps Script Web App URL dalam saas-config.js dahulu.');let r;try{r=await fetch(cfg.API_URL,{method:'POST',body:JSON.stringify({action,token,...data}),signal:AbortSignal.timeout(25000)});}catch(e){throw new Error('Tidak dapat menghubungi Google Apps Script. Semak URL API, deployment dan sambungan internet.');}let j;try{j=await r.json();}catch(e){throw new Error('Respons API bukan JSON. Deploy semula Apps Script sebagai Web App dan pilih New version.');}if(!j.ok)throw new Error(j.error||'Permintaan gagal.');return j;};
+ const call=async(action,data={})=>{bar(1);try{return await call0(action,data);}finally{bar(0);}};const call0=async(action,data={})=>{if(!cfg.API_URL||cfg.API_URL.includes('PASTE_'))throw new Error('Masukkan Apps Script Web App URL dalam saas-config.js dahulu.');let r;try{r=await fetch(cfg.API_URL,{method:'POST',body:JSON.stringify({action,token,...data}),signal:AbortSignal.timeout(action==='uploadImage'?90000:30000)});}catch(e){throw new Error('Tidak dapat menghubungi Google Apps Script. Semak URL API, deployment dan sambungan internet.');}let j;try{j=await r.json();}catch(e){throw new Error('Respons API bukan JSON. Deploy semula Apps Script sebagai Web App dan pilih New version.');}if(!j.ok)throw new Error(j.error||'Permintaan gagal.');return j;};
  const toast=m=>{$('toast').textContent=m;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2800)};
  function showLogin(){ $('loginView').classList.remove('hidden');$('appView').classList.add('hidden'); }
  function showApp(){ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userEmail').textContent=me.email;$('settingsEmail').textContent=me.email; }
@@ -21,17 +21,74 @@
  $('closeModal').onclick=()=>$('createModal').classList.add('hidden');
  $('createForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);try{const r=await call('createWedding',{title:f.get('title'),groomName:f.get('groomName'),brideName:f.get('brideName'),slug:f.get('slug'),ownerEmail:f.get('ownerEmail'),ownerPassword:f.get('ownerPassword')});$('createModal').classList.add('hidden');e.target.reset();await refresh();toast('Website jemputan berjaya dicipta');await openEditor(r.wedding.id);}catch(err){$('createError').textContent=err.message;}});
  async function openEditor(id){try{const r=await call('getWedding',{weddingId:id});current=r.wedding;content=r.wedding.content;fillForm(content);$('editorTitle').textContent=content.title||'Edit jemputan';$('editorSlug').textContent='Slug jemputan: '+content.slug;nav('editor');setPreviewStage('cover');updatePreview();}catch(e){toast(e.message);}}
- function fillForm(c){const f=$('editorForm');[...K].forEach(k=>{if(f.elements[k])f.elements[k].value=c[k]||'';});f.elements.gallery.value=(c.gallery||[]).join('\n');renderUploadPreviews(c);B.forEach(k=>f.elements[k].checked=k==='musicOff'?!!c[k]:c[k]!==false);const design=c.design||'classic';f.querySelectorAll('input[name=design]').forEach(x=>x.checked=x.value===design);['forest','sage','cream','gold'].forEach(k=>f.elements[k].value=(c.theme||{})[k]||({forest:'#294637',sage:'#71866c',cream:'#f7f3e9',gold:'#b99b60'}[k]));const isBlueSerenity=design==='customFloral';
+ function fillForm(c){const f=$('editorForm');[...K].forEach(k=>{if(f.elements[k])f.elements[k].value=c[k]||'';});updateCoupleNameSamples();f.elements.gallery.value=(c.gallery||[]).join('\n');renderUploadPreviews(c);B.forEach(k=>f.elements[k].checked=k==='musicOff'?!!c[k]:c[k]!==false);const design=c.design||'classic';f.querySelectorAll('input[name=design]').forEach(x=>x.checked=x.value===design);['forest','sage','cream','gold'].forEach(k=>f.elements[k].value=(c.theme||{})[k]||({forest:'#294637',sage:'#71866c',cream:'#f7f3e9',gold:'#b99b60'}[k]));const isBlueSerenity=design==='customFloral';
  ['customBg','customAccent','customText'].forEach(k=>{if(f.elements[k]){const defaults={customBg:'#EAF3FA',customAccent:'#5E83A5',customText:'#294B68'};const oldPink={customBg:'#fff8f5',customAccent:'#bd7f8b',customText:'#49343b'};const saved=(c.theme||{})[k];f.elements[k].value=(isBlueSerenity&&(!saved||saved.toLowerCase()===oldPink[k].toLowerCase()))?defaults[k]:(saved||defaults[k]);}});}
 
- function renderUploadPreviews(c){const hero=$('heroPreview'),grid=$('galleryPreview');if(hero)hero.innerHTML=c.heroImage?`<img src="${esc(c.heroImage)}" alt="Pratonton gambar utama">`:'';if(grid)grid.innerHTML=(c.gallery||[]).map((u,i)=>`<figure><img src="${esc(u)}" alt="Galeri ${i+1}"><button type="button" data-remove-photo="${i}" aria-label="Buang gambar">×</button></figure>`).join('');if(grid)grid.querySelectorAll('[data-remove-photo]').forEach(b=>b.onclick=()=>{const a=readForm().gallery;a.splice(Number(b.dataset.removePhoto),1);$('editorForm').elements.gallery.value=a.join('\n');renderUploadPreviews({...readForm(),gallery:a});updatePreview();});
- 
-}
- function fileData(file){return new Promise((resolve,reject)=>{if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type))return reject(new Error('Gunakan gambar JPG, PNG, WebP atau GIF.'));if(file.size>3*1024*1024)return reject(new Error('Setiap gambar mestilah kurang daripada 3 MB.'));const r=new FileReader();r.onload=()=>resolve({name:file.name,mimeType:file.type,data:String(r.result).split(',')[1]});r.onerror=()=>reject(new Error('Gagal membaca gambar.'));r.readAsDataURL(file);});}
- async function uploadImage(file){const data=await fileData(file);const r=await call('uploadImage',{image:data});return r.url;}
- $('galleryUpload').addEventListener('change',async e=>{const files=[...e.target.files];if(!files.length)return;const b=e.target;b.disabled=true;try{let list=readForm().gallery;if(list.length+files.length>12)throw new Error('Galeri maksimum 12 gambar.');for(const file of files){toast('Upload '+file.name+'…');list.push(await uploadImage(file));$('editorForm').elements.gallery.value=list.join('\n');renderUploadPreviews({...readForm(),gallery:list});}updatePreview();toast('Semua gambar galeri berjaya dimuat naik');}catch(err){toast(err.message);}finally{b.disabled=false;b.value='';}});
+ function driveImageFallback(img){
+  const src=img.getAttribute('src')||'';let id='';
+  try{const u=new URL(src,location.href);id=u.searchParams.get('id')||((u.pathname.match(/\/d\/([a-zA-Z0-9_-]+)/)||[])[1]||'');}catch(e){}
+  if(!id||!/(^|\.)drive\.google\.com$/.test((()=>{try{return new URL(src,location.href).hostname}catch(e){return ''}})()))return;
+  const fallback='https://drive.google.com/thumbnail?id='+encodeURIComponent(id)+'&sz=w1600';
+  img.addEventListener('error',()=>{if(!img.dataset.driveFallbackTried&&fallback!==img.src){img.dataset.driveFallbackTried='1';img.src=fallback;}else{img.classList.add('upload-image-error');img.alt='Gambar tidak dapat dipaparkan — semak akses Google Drive';}},{once:false});
+ }
+ function renderUploadPreviews(c){
+  const hero=$('heroPreview'),grid=$('galleryPreview');
+  if(hero){hero.innerHTML=c.heroImage?`<img src="${esc(c.heroImage)}" alt="Pratonton gambar utama">`:'';hero.querySelectorAll('img').forEach(driveImageFallback);}
+  if(grid){grid.innerHTML=(c.gallery||[]).map((u,i)=>`<figure><img src="${esc(u)}" alt="Galeri ${i+1}" loading="lazy"><button type="button" data-remove-photo="${i}" aria-label="Buang gambar">×</button></figure>`).join('');grid.querySelectorAll('img').forEach(driveImageFallback);}
+  if(grid)grid.querySelectorAll('[data-remove-photo]').forEach(b=>b.onclick=()=>{const a=readForm().gallery;a.splice(Number(b.dataset.removePhoto),1);$('editorForm').elements.gallery.value=a.join('\n');renderUploadPreviews({...readForm(),gallery:a});updatePreview();});
+ }
+ async function fileData(file){
+  if(!file||!String(file.type||'').startsWith('image/'))throw new Error('Pilih fail gambar yang sah.');
+  if(file.size>25*1024*1024)throw new Error('Gambar asal melebihi 25 MB. Pilih gambar yang lebih kecil.');
+  let blob=null;
+  if(window.createImageBitmap){
+   let bitmap;
+   try{
+    bitmap=await createImageBitmap(file);
+    const maxSide=1800,scale=Math.min(1,maxSide/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const ctx=canvas.getContext('2d',{alpha:false});ctx.fillStyle='#fff';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    const toBlob=q=>new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Gagal memproses gambar.')),'image/jpeg',q));
+    blob=await toBlob(.86);
+    if(blob.size>2.75*1024*1024)blob=await toBlob(.76);
+    if(blob.size>2.9*1024*1024)blob=await toBlob(.66);
+   }catch(err){if(file.size>2.9*1024*1024)throw new Error('Gagal mengecilkan gambar secara automatik. Cuba gambar JPG/PNG yang lebih kecil.');}
+   finally{try{bitmap&&bitmap.close();}catch(e){}}
+  }
+  if(!blob){if(!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type))throw new Error('Format gambar ini tidak dapat diproses. Sila pilih JPG, PNG atau WebP.');if(file.size>2.9*1024*1024)throw new Error('Pelayar ini tidak dapat mengecilkan gambar besar. Pilih gambar bawah 3 MB.');blob=file;}
+  if(blob.size>2.9*1024*1024)throw new Error('Gambar masih melebihi had 3 MB selepas dikecilkan.');
+  const dataUrl=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result));r.onerror=()=>reject(new Error('Gagal membaca gambar.'));r.readAsDataURL(blob);});
+  return {name:(file.name||'jemputan-photo').replace(/\.[^.]+$/,'')+'.jpg',mimeType:blob.type||'image/jpeg',data:dataUrl.split(',')[1]};
+ }
+ async function uploadImage(file){const data=await fileData(file);const r=await call('uploadImage',{image:data});if(!r.url)throw new Error('Upload selesai tetapi URL gambar tidak diterima.');return r.url;}
+ $('galleryUpload').addEventListener('change',async e=>{
+  const files=[...e.target.files];if(!files.length)return;const b=e.target,status=$('galleryUploadStatus');b.disabled=true;
+  try{
+   let list=readForm().gallery;if(list.length+files.length>12)throw new Error('Galeri maksimum 12 gambar.');
+   $('editorForm').elements.showGallery.checked=true;setPreviewStage('invite');
+   for(let i=0;i<files.length;i++){
+    const file=files[i];if(status)status.textContent=`Memproses gambar ${i+1}/${files.length}: ${file.name}`;
+    const url=await uploadImage(file);list.push(url);$('editorForm').elements.gallery.value=list.join('\n');
+    renderUploadPreviews({...readForm(),gallery:list});updatePreview();
+   }
+   if(status)status.textContent=`${files.length} gambar berjaya dimuat naik. Pratonton galeri telah dikemas kini.`;
+   setPreviewStage('invite');updatePreview();toast('Gambar berjaya dimuat naik dan dipaparkan dalam pratonton.');
+  }catch(err){if(status)status.textContent='Upload tidak berjaya: '+err.message;toast('Upload galeri gagal: '+err.message);}
+  finally{b.disabled=false;b.value='';}
+ });
+ $('heroUpload').addEventListener('change',async e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;const b=e.target;b.disabled=true;
+  try{toast('Memproses gambar utama…');const url=await uploadImage(file);$('editorForm').elements.heroImage.value=url;renderUploadPreviews(readForm());updatePreview();toast('Gambar utama berjaya dimuat naik.');}
+  catch(err){toast('Upload gambar utama gagal: '+err.message);}finally{b.disabled=false;b.value='';}
+ });
+ function updateCoupleNameSamples(){
+  const f=$('editorForm');if(!f)return;
+  const first=v=>{const clean=String(v||'').trim();return clean?Array.from(clean)[0].toLocaleUpperCase('ms-MY'):'?';};
+  const a=first(f.elements.groomName?.value),b=first(f.elements.brideName?.value);
+  document.querySelectorAll('[data-couple-initials]').forEach(el=>{const separator=el.textContent.includes('+')?'+':el.textContent.includes('/')?'/':'&';el.textContent=a+' '+separator+' '+b;});
+ }
  function readForm(){const f=$('editorForm'),o={};[...K].forEach(k=>o[k]=f.elements[k].value.trim());o.gallery=f.elements.gallery.value.split('\n').map(x=>x.trim()).filter(Boolean);B.forEach(k=>o[k]=f.elements[k].checked);o.design=f.elements.design.value||'classic';o.theme={};['forest','sage','cream','gold','customBg','customAccent','customText'].forEach(k=>{if(f.elements[k])o.theme[k]=f.elements[k].value;});return o;}
- $('editorForm').addEventListener('input',updatePreview);
+ $('editorForm').addEventListener('input',e=>{if(e.target.name==='groomName'||e.target.name==='brideName')updateCoupleNameSamples();updatePreview();});
  let pvT,pvStage='cover',pvRenderSeq=0;
  const stageLabels={cover:'Pratonton halaman pembukaan',invite:'Pratonton selepas Buka Jemputan',whatsapp:'Pratonton gambar WhatsApp'};
  function setPreviewStatus(message,isError=false){const el=$('pvStatus');if(!el)return;el.textContent=message;el.classList.toggle('error',!!isError);}
