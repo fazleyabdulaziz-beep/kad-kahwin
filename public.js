@@ -16,7 +16,7 @@
   const query=[c.venueName,c.venueAddress].filter(Boolean).join(', ');if(query)return 'https://maps.google.com/maps?q='+encodeURIComponent(query)+'&z=15&output=embed';
   return '';
  }
- function extra(c){const hi=/^https?:\/\/[^"'()\s]+$|^\.?\/[^"'()\s]+$/.test(c.heroImage||'');document.documentElement.style.setProperty('--hero-img',hi?'url("'+c.heroImage+'")':'');set('coverTitle',c.coverTitle||'Jemputan\nWalimatulurus');set('coverTagline',c.coverTagline||'SATU IKATAN · SEBUAH DOA · SELAMANYA');if(c.bismillah)document.querySelectorAll('.bismillah').forEach(x=>x.textContent=c.bismillah);[['rsvp','showRsvp'],['gallery','showGallery'],['wishSec','showWishes']].forEach(([id,k])=>{const el=$(id);if(el)el.style.display=c[k]===false?'none':'';});const m=$('mapEmbed');m.innerHTML='';const src=c.showMap===false?'':mapSrc(c);if(src){const w=document.createElement('div');w.className='mapwrap';const f=document.createElement('iframe');f.src=src;f.loading='lazy';f.title='Peta lokasi';f.referrerPolicy='no-referrer-when-downgrade';f.onload=()=>{f.classList.add('ok');w.classList.add('ok');};setTimeout(()=>f.classList.add('ok'),4000);w.insertBefore(f,w.firstChild);m.appendChild(w);}}
+ function extra(c){const hi=/^https?:\/\/[^"'()\s]+$|^\.?\/[^"'()\s]+$/.test(c.heroImage||'');document.documentElement.style.setProperty('--hero-img',hi?'url("'+c.heroImage+'")':'');set('coverTitle',c.coverTitle||'Jemputan\nWalimatulurus');set('coverTagline',c.coverTagline||'SATU IKATAN · SEBUAH DOA · SELAMANYA');if(c.bismillah)document.querySelectorAll('.bismillah').forEach(x=>x.textContent=c.bismillah);[['rsvp','showRsvp'],['gallery','showGallery'],['wishSec','showWishes']].forEach(([id,k])=>{const el=$(id);if(el)el.style.display=c[k]===false?'none':'';});const m=$('mapEmbed');m.innerHTML='';const src=c.showMap===false?'':mapSrc(c);if(src){const w=document.createElement('div');w.className='mapwrap';const f=document.createElement('iframe');f.src=src;f.loading='lazy';f.title='Peta lokasi';f.referrerPolicy='no-referrer-when-downgrade';const marker=document.createElement('div');marker.className='map-pin-animated';marker.setAttribute('role','img');marker.setAttribute('aria-label','Penanda lokasi majlis');marker.innerHTML='<span class="map-pin-pulse"></span><span class="map-pin-shape"><i></i></span><span class="map-pin-label">LOKASI MAJLIS</span>';const revealMap=()=>{f.classList.add('ok');w.classList.add('ok');marker.classList.add('active');};f.onload=revealMap;setTimeout(revealMap,4200);w.appendChild(f);w.appendChild(marker);m.appendChild(w);}}
  function embedLL(c){const m=(c.mapsEmbed||'').match(/!2d(-?[\d.]+)!3d(-?[\d.]+)/);return m?m[2]+','+m[1]:'';}
  function reveal(){const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target);}}),{threshold:.1});document.querySelectorAll('.section .inner>*,.detail,.photo').forEach(el=>{if(el.classList.contains('rv'))return;el.classList.add('rv');io.observe(el);});}
  function render(){const c=wedding,theme=c.theme||{};extra(c);
@@ -33,14 +33,60 @@
  function startTime(t){const m=String(t||'').match(/(\d{1,2})\s*[.:]?\s*(\d{2})?\s*(am|pm|pagi|petang|malam|tengah\s*hari)?/i);if(!m)return[12,0];let h=+m[1],mi=+(m[2]||0),p=(m[3]||'').toLowerCase();if(/pm|petang|malam/.test(p)&&h<12)h+=12;if(/am|pagi/.test(p)&&h===12)h=0;if(/tengah/.test(p))h=12;return h>23||mi>59?[12,0]:[h,mi];}
  function countdown(d){clearInterval(window._cd);const box=$('countdown');if(!d){box.innerHTML='<p class="cd-msg">Tarikh akan dimaklumkan</p>';return;}const [h,mi]=startTime(wedding&&wedding.eventTime),pad=n=>String(n).padStart(2,'0'),target=new Date(d+'T'+pad(h)+':'+pad(mi)+':00+08:00').getTime();if(isNaN(target)){box.innerHTML='<p class="cd-msg">Tarikh akan dimaklumkan</p>';return;}box.innerHTML=CD;const last={};function tick(){const diff=target-Date.now();if(diff<=0){clearInterval(window._cd);box.innerHTML='<p class="cd-msg">Hari bahagia telah tiba. Alhamdulillah!</p>';return;}const v={days:Math.floor(diff/864e5),hours:Math.floor(diff%864e5/36e5),mins:Math.floor(diff%36e5/6e4),secs:Math.floor(diff%6e4/1e3)};for(const k in v){const el=$(k),t=pad(v[k]);if(el&&last[k]!==t){el.textContent=t;last[k]=t;el.classList.remove('tick');void el.offsetWidth;el.classList.add('tick');}}}tick();window._cd=setInterval(tick,1000);}
  let autoScrollOn=false,autoScrollFrame=0,lastFrame=0,scrollRemainder=0;
- const scroller=()=>document.scrollingElement||document.documentElement;
- function stopAutoScroll(manual=false){autoScrollOn=false;if(autoScrollFrame)cancelAnimationFrame(autoScrollFrame);autoScrollFrame=0;lastFrame=0;const b=$('autoScrollBtn');if(b){b.textContent=manual?'Auto scroll: PAUSED':'Auto scroll: OFF';b.classList.add('paused');b.setAttribute('aria-pressed','false');}}
- function autoScrollStep(ts){if(!autoScrollOn)return;if(!lastFrame)lastFrame=ts;const dt=Math.min(80,ts-lastFrame);lastFrame=ts;const el=scroller(),max=Math.max(0,el.scrollHeight-window.innerHeight),remaining=max-window.scrollTop;if(remaining<=2){stopAutoScroll();return;}const speed=Number($('autoScrollBtn').dataset.speed||22);scrollRemainder+=dt*speed/1000;const move=Math.floor(scrollRemainder);if(move>0){window.scrollTo({top:Math.min(max,el.scrollTop+move),behavior:'auto'});scrollRemainder-=move;}autoScrollFrame=requestAnimationFrame(autoScrollStep);}
- function startAutoScroll(){if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches){toast('Auto-scroll dimatikan oleh tetapan reduced motion browser.');return;}autoScrollOn=true;lastFrame=0;scrollRemainder=0;const b=$('autoScrollBtn');b.style.display='block';b.textContent='Auto scroll: ON';b.classList.remove('paused');b.setAttribute('aria-pressed','true');autoScrollFrame=requestAnimationFrame(autoScrollStep);}
- ['wheel','touchstart','keydown'].forEach(evt=>window.addEventListener(evt,e=>{if(autoScrollOn&&!(evt==='keydown'&&['Shift','Control','Alt'].includes(e.key)))stopAutoScroll(true);},{passive:true}));
- window.addEventListener('pointerdown',e=>{if(e.target.closest('#autoScrollBtn')||e.target.closest('#musicBtn'))return;if(autoScrollOn)stopAutoScroll(true);},{passive:true});
- $('autoScrollBtn').addEventListener('click',()=>{if(autoScrollOn)stopAutoScroll();else startAutoScroll();});
- $('openInvite').addEventListener('click',()=>{$('cover').classList.add('opening','out');setTimeout(()=>$('cover').classList.add('hidden'),1700);$('site').style.display='block';window.scrollTo(0,0);reveal();const a=$('bgMusic');if(a.src)a.play().then(()=>$('musicBtn').classList.add('playing')).catch(()=>{});$('autoScrollBtn').style.display='block';setTimeout(()=>{if(!autoScrollOn&&window.scrollY<5)startAutoScroll();},2600);});
+ const scrollRoot=()=>document.scrollingElement||document.documentElement;
+ const scrollMetrics=()=>{
+  const root=scrollRoot(),body=document.body,top=Math.max(window.scrollY||0,root.scrollTop||0,body.scrollTop||0);
+  const height=Math.max(root.scrollHeight,body.scrollHeight,root.offsetHeight,body.offsetHeight);
+  return {root,top,max:Math.max(0,height-window.innerHeight)};
+ };
+ function stopAutoScroll(manual=false){
+  autoScrollOn=false;
+  if(autoScrollFrame)cancelAnimationFrame(autoScrollFrame);
+  autoScrollFrame=0;lastFrame=0;scrollRemainder=0;
+  document.documentElement.classList.remove('auto-scrolling');
+  const b=$('autoScrollBtn');
+  if(b){b.textContent=manual?'Auto scroll: PAUSED':'Auto scroll: OFF';b.classList.add('paused');b.setAttribute('aria-pressed','false');}
+ }
+ function autoScrollStep(ts){
+  if(!autoScrollOn)return;
+  if(document.hidden){lastFrame=ts;autoScrollFrame=requestAnimationFrame(autoScrollStep);return;}
+  if(!lastFrame)lastFrame=ts;
+  const dt=Math.min(100,Math.max(0,ts-lastFrame));lastFrame=ts;
+  const m=scrollMetrics();
+  if(m.max<=2){autoScrollFrame=requestAnimationFrame(autoScrollStep);return;}
+  const remaining=m.max-m.top;
+  if(remaining<=2){stopAutoScroll();return;}
+  const speed=Math.max(12,Math.min(38,Number($('autoScrollBtn').dataset.speed||24)));
+  scrollRemainder+=dt*speed/1000;
+  const move=Math.floor(scrollRemainder);
+  if(move>0){
+   const next=Math.min(m.max,m.top+move);
+   // Direct scrollTop assignment avoids repeated smooth-scroll animations fighting each frame.
+   m.root.scrollTop=next;document.body.scrollTop=next;
+   scrollRemainder-=move;
+  }
+  autoScrollFrame=requestAnimationFrame(autoScrollStep);
+ }
+ function startAutoScroll(manual=false){
+  if(!manual&&window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(autoScrollFrame)cancelAnimationFrame(autoScrollFrame);
+  autoScrollOn=true;lastFrame=0;scrollRemainder=0;
+  document.documentElement.classList.add('auto-scrolling');
+  const b=$('autoScrollBtn');
+  if(b){b.style.display='block';b.textContent='Auto scroll: ON';b.classList.remove('paused');b.setAttribute('aria-pressed','true');}
+  autoScrollFrame=requestAnimationFrame(autoScrollStep);
+ }
+ ['wheel','touchstart','touchmove'].forEach(evt=>window.addEventListener(evt,()=>{if(autoScrollOn)stopAutoScroll(true);},{passive:true}));
+ window.addEventListener('keydown',e=>{if(autoScrollOn&&!['Shift','Control','Alt','Tab'].includes(e.key))stopAutoScroll(true);});
+ $('autoScrollBtn').addEventListener('click',()=>{if(autoScrollOn)stopAutoScroll();else startAutoScroll(true);});
+ $('openInvite').addEventListener('click',()=>{
+  $('cover').classList.add('opening','out');setTimeout(()=>$('cover').classList.add('hidden'),1700);
+  $('site').style.display='block';window.scrollTo(0,0);reveal();
+  const a=$('bgMusic');if(a.src)a.play().then(()=>$('musicBtn').classList.add('playing')).catch(()=>{});
+  $('autoScrollBtn').style.display='block';
+  setTimeout(()=>{if(!autoScrollOn&&window.scrollY<5)startAutoScroll(false);},2400);
+ });
+ window.addEventListener('resize',()=>{if(autoScrollOn){lastFrame=0;}});
  $('musicBtn').addEventListener('click',async()=>{const a=$('bgMusic');try{if(a.paused){await a.play();$('musicBtn').classList.add('playing');}else{a.pause();$('musicBtn').classList.remove('playing');}}catch(e){}});
  $('rsvpForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const f=new FormData(e.target);await api('rsvp',{slug,name:f.get('name'),attendance:f.get('attendance'),guests:f.get('guests'),note:f.get('note')});set('rsvpStatus','Terima kasih! RSVP anda telah direkodkan.');e.target.reset();}catch(err){set('rsvpStatus',err.message);}finally{b.disabled=false;}});
  $('wishForm').addEventListener('submit',async e=>{e.preventDefault();const b=e.submitter;b.disabled=true;try{const f=new FormData(e.target);await api('wish',{slug,name:f.get('name'),message:f.get('message')});set('wishStatus','Terima kasih atas ucapan dan doa anda.');e.target.reset();loadWishes();}catch(err){set('wishStatus',err.message);}finally{b.disabled=false;}});

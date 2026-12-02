@@ -6,9 +6,14 @@
 <meta name="description" content="Jemputan digital untuk meraikan hari bahagia Fazley & Zulaikha.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website"><meta property="og:locale" content="ms_MY"><meta property="og:site_name" content="Jemputan">
-<meta property="og:title" content="Jemputan Digital | Fazley & Zulaikha"><meta property="og:description" content="You are invited to celebrate a special day.">
-<meta property="og:image" content="./og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="./og-image.png">
+<meta property="og:title" content="Jemputan Walimatulurus | Fazley &amp; Zulaikha">
+<meta property="og:description" content="Dengan penuh kesyukuran, kami menjemput anda meraikan hari bahagia Fazley &amp; Zulaikha.">
+<meta property="og:url" content="https://fazleyabdulaziz-beep.github.io/kad-kahwin/invite.html">
+<meta property="og:image" content="https://fazleyabdulaziz-beep.github.io/kad-kahwin/og-image.png">
+<meta property="og:image:secure_url" content="https://fazleyabdulaziz-beep.github.io/kad-kahwin/og-image.png">
+<meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Jemputan Walimatulurus Fazley dan Zulaikha dengan bingkai bunga merah jambu dan gambar pasangan">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Jemputan Walimatulurus | Fazley &amp; Zulaikha"><meta name="twitter:description" content="Dengan penuh kesyukuran, kami menjemput anda meraikan hari bahagia."><meta name="twitter:image" content="https://fazleyabdulaziz-beep.github.io/kad-kahwin/og-image.png">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="apple-touch-icon" href="./og-image.png">
 <title>Jemputan — Digital Wedding Invitation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -178,6 +183,26 @@ button,input,select,textarea{font:inherit}.hidden{display:none!important}.site{d
 .hero-card{margin:0 auto}
 @media(max-width:600px){.hero-couple-art-wrap{width:min(100%,560px)}}
 @media(prefers-reduced-motion:reduce){.hero-couple-art-wrap{animation:none}}
+
+
+/* V4: deterministic auto-scroll and animated venue pin */
+html.auto-scrolling{scroll-behavior:auto!important}
+html.auto-scrolling body{scroll-behavior:auto!important}
+.mapwrap{position:relative;isolation:isolate}
+.mapwrap iframe{position:relative;z-index:1}
+.map-pin-animated{position:absolute;z-index:4;left:50%;top:46%;width:1px;height:1px;pointer-events:none;opacity:0;transform:translate(-50%,-50%)}
+.map-pin-animated.active{opacity:1}
+.map-pin-pulse{position:absolute;left:0;top:0;width:24px;height:24px;transform:translate(-50%,-50%);border:2px solid #d84b69;border-radius:50%;animation:mapPulse 2s ease-out infinite}
+.map-pin-pulse:after{content:"";position:absolute;inset:5px;border-radius:50%;background:#d84b69;opacity:.22}
+.map-pin-shape{position:absolute;left:0;top:-11px;width:34px;height:34px;border-radius:55% 55% 55% 0;background:linear-gradient(145deg,#e85b76,#b92e50);border:3px solid #fff9f2;box-shadow:0 5px 16px #4e233455;transform:translate(-50%,-100%) rotate(-45deg) scale(.65);opacity:0}
+.map-pin-shape i{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;background:#fff;transform:translate(-50%,-50%)}
+.map-pin-animated.active .map-pin-shape{animation:mapPinDrop .78s cubic-bezier(.2,.85,.3,1.25) forwards}
+.map-pin-label{position:absolute;left:0;top:-55px;white-space:nowrap;transform:translate(-50%,0) translateY(8px);opacity:0;padding:7px 11px;border-radius:999px;background:#fffdf7;color:#344a38;border:1px solid #c9b37e;box-shadow:0 6px 18px #14251d25;font:700 9px/1.2 "DM Sans",sans-serif;letter-spacing:.12em}
+.map-pin-animated.active .map-pin-label{animation:mapLabelIn .5s .5s ease forwards}
+@keyframes mapPinDrop{0%{opacity:0;transform:translate(-50%,-145%) rotate(-45deg) scale(.45)}65%{opacity:1;transform:translate(-50%,-80%) rotate(-45deg) scale(1.1)}100%{opacity:1;transform:translate(-50%,-100%) rotate(-45deg) scale(1)}}
+@keyframes mapPulse{0%{opacity:.85;transform:translate(-50%,-50%) scale(.55)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.9)}}
+@keyframes mapLabelIn{to{opacity:1;transform:translate(-50%,0)}}
+@media(prefers-reduced-motion:reduce){.map-pin-pulse,.map-pin-shape,.map-pin-label{animation:none!important;opacity:1!important;transform:translate(-50%,-100%) rotate(-45deg) scale(1)}.map-pin-pulse{opacity:.45!important;transform:translate(-50%,-50%)!important}}
 
 </style>
 </head>
