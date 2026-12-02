@@ -2,18 +2,18 @@
 <html lang="ms">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#294637">
-<meta name="description" content="Jemputan digital untuk meraikan hari bahagia Fazley & Zulaikha.">
+<meta name="theme-color" content="#294B68">
+<meta name="description" content="Jemputan digital untuk meraikan hari bahagia bersama keluarga dan sahabat.">
 <meta name="robots" content="index, follow">
 <meta property="og:type" content="website"><meta property="og:locale" content="ms_MY"><meta property="og:site_name" content="Jemputan">
-<meta property="og:title" content="Jemputan Walimatulurus | Fazley &amp; Zulaikha">
-<meta property="og:description" content="Dengan penuh kesyukuran, kami menjemput anda meraikan hari bahagia Fazley &amp; Zulaikha.">
+<meta property="og:title" content="Jemputan Walimatulurus | Jemputan Digital">
+<meta property="og:description" content="Dengan penuh kesyukuran, kami menjemput anda meraikan hari bahagia bersama kami.">
 <meta property="og:url" content="https://fazleyabdulaziz-beep.github.io/kad-kahwin/invite.html">
 <meta property="og:image" content="https://fazleyabdulaziz-beep.github.io/kad-kahwin/og-image.png">
 <meta property="og:image:secure_url" content="https://fazleyabdulaziz-beep.github.io/kad-kahwin/og-image.png">
 <meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Jemputan Walimatulurus Fazley dan Zulaikha dengan bingkai bunga merah jambu dan gambar pasangan">
-<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Jemputan Walimatulurus | Fazley &amp; Zulaikha"><meta name="twitter:description" content="Dengan penuh kesyukuran, kami menjemput anda meraikan hari bahagia."><meta name="twitter:image" content="https://fazleyabdulaziz-beep.github.io/kad-kahwin/og-image.png">
+<meta property="og:image:alt" content="Jemputan digital walimatulurus berwarna biru lembut">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Jemputan Walimatulurus | Jemputan Digital"><meta name="twitter:description" content="Dengan penuh kesyukuran, kami menjemput anda meraikan hari bahagia bersama kami."><meta name="twitter:image" content="https://fazleyabdulaziz-beep.github.io/kad-kahwin/og-image.png">
 <link rel="icon" type="image/svg+xml" href="./favicon.svg"><link rel="apple-touch-icon" href="./og-image.png">
 <title>Jemputan — Digital Wedding Invitation</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,17 +204,120 @@ html.auto-scrolling body{scroll-behavior:auto!important}
 @keyframes mapLabelIn{to{opacity:1;transform:translate(-50%,0)}}
 @media(prefers-reduced-motion:reduce){.map-pin-pulse,.map-pin-shape,.map-pin-label{animation:none!important;opacity:1!important;transform:translate(-50%,-100%) rotate(-45deg) scale(1)}.map-pin-pulse{opacity:.45!important;transform:translate(-50%,-50%)!important}}
 
+
+/* ================= V4.1 BLUE SERENITY — Canva-inspired website cover ================= */
+body.design-customFloral{
+ --bg:#EDF4FA;--bg2:#DDEAF4;--surface:#FBFDFF;--ink:#263F57;--muted:#687F93;
+ --accent:#5E83A5;--accent2:#8EABC4;--on-accent:#FFFFFF;--gold:#B9A77D;
+ --dark:#294B68;--on-dark:#F2F7FB;--line:#C9D9E7;--cover:#EAF3FA;--cin:#294B68;
+ --r:22px;--rb:999px;
+}
+body.design-customFloral .cover.floral-cover{
+ min-height:100svh;display:grid;place-items:center;padding:clamp(26px,5vw,58px) 20px;
+ position:relative;isolation:isolate;overflow:hidden;
+ background:#EAF3FA url('./assets/blue-serenity-cover-bg.svg') center/cover no-repeat;
+ transition:opacity .9s .55s,transform .9s .55s,filter .9s .55s;
+}
+body.design-customFloral .cover.floral-cover:before,
+body.design-customFloral .cover.floral-cover:after{
+ content:"";position:absolute;pointer-events:none;border-radius:50%;animation:blueFloat 18s ease-in-out infinite alternate;
+}
+body.design-customFloral .cover.floral-cover:before{
+ width:min(76vw,650px);height:min(76vw,650px);top:-34%;right:-23%;
+ border:1px solid rgba(133,165,192,.3);box-shadow:0 0 0 22px rgba(255,255,255,.16),0 0 0 52px rgba(255,255,255,.09);
+}
+body.design-customFloral .cover.floral-cover:after{
+ width:min(60vw,490px);height:min(60vw,490px);bottom:-29%;left:-20%;
+ border:1px solid rgba(255,255,255,.65);box-shadow:0 0 0 18px rgba(151,181,207,.08),0 0 0 40px rgba(151,181,207,.06);animation-delay:-8s;
+}
+body.design-customFloral .floral-cover-inner{
+ width:min(100%,660px);position:relative;z-index:1;text-align:center;
+ padding:clamp(44px,8vw,86px) clamp(24px,6vw,70px);
+ background:linear-gradient(145deg,rgba(255,255,255,.78),rgba(246,251,255,.57));
+ border:1px solid rgba(142,174,201,.46);border-radius:30px;
+ outline:1px solid rgba(255,255,255,.72);outline-offset:7px;
+ box-shadow:0 28px 78px rgba(43,75,103,.12),inset 0 1px 0 rgba(255,255,255,.85);
+ -webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);
+ animation:blueCoverEnter 1.05s cubic-bezier(.2,.75,.2,1) both;
+}
+body.design-customFloral .floral-cover-inner:before{
+ content:"";position:absolute;left:13%;right:13%;top:21px;height:1px;
+ background:linear-gradient(90deg,transparent,rgba(147,174,198,.58),transparent);
+}
+body.design-customFloral .floral-cover-inner:after{
+ content:"";position:absolute;left:50%;bottom:21px;width:80px;height:1px;transform:translateX(-50%);
+ background:linear-gradient(90deg,transparent,#B9A77D,transparent);
+}
+body.design-customFloral .cover-bismillah{
+ margin:0 auto 27px;color:#466783;font-family:"Amiri",serif;
+ font-size:clamp(1.55rem,3.7vw,2.05rem);line-height:1.7;font-weight:400;
+ text-shadow:0 1px 0 rgba(255,255,255,.8);
+}
+body.design-customFloral .cover-invite-label{
+ white-space:pre-line;
+ margin:13px auto;color:#6C849A;font-family:var(--fb,"DM Sans",sans-serif);
+ font-size:clamp(.62rem,1.7vw,.74rem);font-weight:600;letter-spacing:.21em;
+ line-height:1.95;text-transform:uppercase;
+}
+body.design-customFloral .cover-couple-names{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;
+ width:100%;margin:25px auto 21px;color:#294B68;
+ font-family:var(--fd,"Cormorant Garamond",serif);font-size:clamp(2.9rem,8.4vw,5.3rem);
+ font-weight:500;letter-spacing:-.025em;line-height:.92;
+ text-wrap:balance;
+}
+body.design-customFloral .cover-couple-names span{display:block;max-width:100%;overflow-wrap:anywhere}
+body.design-customFloral .cover-couple-names i{
+ display:block;margin:5px 0 3px;color:#A99669;font-family:var(--fd,"Cormorant Garamond",serif);
+ font-size:.72em;font-style:italic;font-weight:400;line-height:1;
+}
+body.design-customFloral .floral-cover .open-btn{
+ display:inline-flex;align-items:center;justify-content:center;gap:13px;
+ min-width:230px;margin-top:26px;padding:16px 34px;
+ color:#F8FBFE;background:linear-gradient(135deg,#6D91B1 0%,#456D91 58%,#365B7C 100%);
+ border:1px solid rgba(205,190,151,.88);border-radius:999px;
+ font-family:var(--fb,"DM Sans",sans-serif);font-size:.73rem;font-weight:700;
+ letter-spacing:.17em;text-transform:uppercase;
+ box-shadow:0 13px 28px rgba(52,88,120,.23),inset 0 1px 0 rgba(255,255,255,.35);
+ transition:transform .3s cubic-bezier(.2,.7,.2,1),box-shadow .3s,filter .3s;
+}
+body.design-customFloral .floral-cover .open-btn:after{content:"→";font-size:1.1rem;font-weight:400;opacity:.9;transition:transform .3s}
+body.design-customFloral .floral-cover .open-btn:hover{transform:translateY(-3px);filter:saturate(1.08);box-shadow:0 18px 36px rgba(52,88,120,.29),inset 0 1px 0 rgba(255,255,255,.42)}
+body.design-customFloral .floral-cover .open-btn:hover:after{transform:translateX(4px)}
+body.design-customFloral .floral-cover .open-btn:active{transform:translateY(0) scale(.985)}
+body.design-customFloral .floral-cover .open-btn:focus-visible{outline:3px solid rgba(111,151,185,.5);outline-offset:5px}
+body.design-customFloral .hero{background:linear-gradient(155deg,#F2F7FB,#E2EDF6 68%,#D7E6F1)}
+body.design-customFloral .hero:after{border-color:#A9C0D4;opacity:.62}
+body.design-customFloral .hero-card{border-color:#C7D8E6;background:rgba(250,253,255,.86);box-shadow:0 25px 70px rgba(45,78,106,.12)}
+body.design-customFloral .details{background:linear-gradient(145deg,#294B68,#3B6284 62%,#315775);color:#F2F7FB}
+body.design-customFloral .detail{border-color:rgba(218,232,243,.38);background:rgba(255,255,255,.075)}
+body.design-customFloral .footer{background:radial-gradient(ellipse at 50% 0,#426B8E,#203F5C 72%)}
+body.design-customFloral .divider:before,body.design-customFloral .divider:after{background:linear-gradient(90deg,transparent,#A9C4D9)}
+@keyframes blueCoverEnter{0%{opacity:0;transform:translateY(20px) scale(.985);filter:blur(5px)}100%{opacity:1;transform:none;filter:blur(0)}}
+@keyframes blueFloat{to{transform:translate3d(12px,-14px,0) rotate(7deg)}}
+@media(max-width:640px){
+ body.design-customFloral .cover.floral-cover{padding:24px 18px}
+ body.design-customFloral .floral-cover-inner{padding:43px 22px;border-radius:24px}
+ body.design-customFloral .cover-couple-names{font-size:clamp(2.55rem,10.5vw,4rem);line-height:.96}
+ body.design-customFloral .cover-invite-label{letter-spacing:.15em;font-size:.61rem}
+ body.design-customFloral .floral-cover .open-btn{min-width:215px;padding:15px 25px}
+}
+@media(prefers-reduced-motion:reduce){
+ body.design-customFloral .floral-cover-inner,body.design-customFloral .cover.floral-cover:before,body.design-customFloral .cover.floral-cover:after{animation:none!important}
+ body.design-customFloral .floral-cover .open-btn{transition:none!important}
+}
+
 </style>
 </head>
 <body>
 <div id="loader"><div class="ring"></div></div>
 <section class="cover floral-cover" id="cover">
  <div class="floral-cover-inner fade">
-  <div class="cover-bismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
-  <p class="cover-invite-label">JEMPUTAN WALIMATULURUS</p>
+  <div class="cover-bismillah bismillah" id="coverBismillah">بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ</div>
+  <p class="cover-invite-label" id="coverTitle">JEMPUTAN WALIMATULURUS</p>
   <div class="cover-couple-names"><span id="coverGroomName">Nama Pengantin Lelaki</span><i>&</i><span id="coverBrideName">Nama Pengantin Perempuan</span></div>
-  <p class="cover-invite-label">DENGAN PENUH KESYUKURAN, KAMI MENJEMPUT ANDA</p>
-  <button class="btn open-btn" id="openInvite" type="button">BUKA JEMPUTAN</button>
+  <p class="cover-invite-label" id="coverTagline">DENGAN PENUH KESYUKURAN, KAMI MENJEMPUT ANDA</p>
+  <button class="btn open-btn" id="openInvite" type="button"><span id="coverButtonText">BUKA JEMPUTAN</span></button>
  </div>
 </section>
 <main class="site" id="site">
@@ -273,5 +376,5 @@ html.auto-scrolling body{scroll-behavior:auto!important}
 <button class="auto-scroll" id="autoScrollBtn" type="button" aria-pressed="true" style="display:none">Auto scroll: ON</button>
 <button class="music" id="musicBtn" type="button" aria-label="Mainkan muzik" title="Muzik" style="display:none"><b>♫</b><span class="eq"><i></i><i></i><i></i><i></i></span></button>
 <audio id="bgMusic" loop preload="metadata" playsinline></audio>
-<script src="saas-config.js"></script><script src="public.js"></script>
+<script src="saas-config.js?v=45"></script><script src="public.js?v=45"></script>
 </body></html>
