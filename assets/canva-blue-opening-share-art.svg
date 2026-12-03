@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0.05" y2="1"><stop offset="0" stop-color="#F8FCFF"/><stop offset=".38" stop-color="#E7F1F8"/><stop offset=".76" stop-color="#D7E6F0"/><stop offset="1" stop-color="#C7DCE9"/></linearGradient>
+ <radialGradient id="sun" cx=".78" cy=".18" r=".5"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".92"/><stop offset=".52" stop-color="#FFFFFF" stop-opacity=".26"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+ <linearGradient id="mountain1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B7CBD9"/><stop offset="1" stop-color="#8FAFC4"/></linearGradient>
+ <linearGradient id="mountain2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D2E0E9"/><stop offset="1" stop-color="#A8C0D2"/></linearGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#B99D6B" stop-opacity="0"/><stop offset=".22" stop-color="#C5AA77"/><stop offset=".5" stop-color="#E0CFA5"/><stop offset=".78" stop-color="#C5AA77"/><stop offset="1" stop-color="#B99D6B" stop-opacity="0"/></linearGradient>
+ <linearGradient id="hill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#D9E8F1"/><stop offset="1" stop-color="#F4F8FB"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#FFFFFF" stop-opacity=".48"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
+ <filter id="blur"><feGaussianBlur stdDeviation="24"/></filter>
+</defs>
+<rect width="1200" height="630" fill="url(#sky)"/>
+<rect width="1200" height="630" fill="url(#sun)"/>
+<ellipse cx="620" cy="245" rx="510" ry="245" fill="url(#glow)" filter="url(#blur)"/>
+<!-- Same misty mountain landscape and layered blue hills as the portrait opening cover -->
+<path d="M0 405 L125 300 235 355 355 250 475 352 590 272 725 365 860 263 1015 360 1120 298 1200 337 1200 630 0 630Z" fill="url(#mountain1)" opacity=".34"/>
+<path d="M0 450 L155 340 270 408 420 305 555 410 710 323 870 430 1020 332 1140 420 1200 382 1200 630 0 630Z" fill="url(#mountain2)" opacity=".48"/>
+<path d="M0 492 C160 445 265 460 405 500 C560 545 735 460 900 484 C1030 502 1110 475 1200 480 L1200 630 L0 630Z" fill="url(#hill)" opacity=".82"/>
+<path d="M0 548 C180 500 325 542 465 570 C635 603 770 530 925 548 C1055 565 1125 540 1200 548 L1200 630 L0 630Z" fill="#F6FAFC" opacity=".72"/>
+<!-- Light mist across the centre keeps invitation names clear -->
+<rect x="150" y="65" width="900" height="510" rx="30" fill="#FFFFFF" opacity=".24"/>
+<!-- Watercolour eucalyptus branches echoing the actual Canva-style opening artwork -->
+<g fill="none" stroke="#6F91A7" stroke-width="3.5" stroke-linecap="round" opacity=".38">
+ <path d="M-28 -18 C55 40 88 92 130 155 C168 212 188 245 205 302"/>
+ <path d="M32 55 C-4 50 -22 28 -25 3 M66 94 C105 80 126 48 132 19 M95 138 C55 133 29 111 18 80 M126 185 C170 171 194 145 199 112 M158 237 C122 238 96 222 78 196 M182 275 C224 260 245 230 250 202"/>
+ <path d="M1228 648 C1145 590 1112 538 1070 475 C1032 418 1012 385 995 328"/>
+ <path d="M1168 575 C1204 580 1222 602 1225 627 M1134 536 C1095 550 1074 582 1068 611 M1105 492 C1145 497 1171 519 1182 550 M1074 445 C1030 459 1006 485 1001 518 M1042 393 C1078 392 1104 408 1122 434 M1018 355 C976 370 955 400 950 428"/>
+</g>
+<g fill="#A3BECE" opacity=".44">
+ <ellipse cx="-24" cy="8" rx="18" ry="38" transform="rotate(-36 -24 8)"/><ellipse cx="132" cy="19" rx="18" ry="39" transform="rotate(49 132 19)"/>
+ <ellipse cx="18" cy="80" rx="19" ry="38" transform="rotate(-55 18 80)"/><ellipse cx="199" cy="112" rx="18" ry="39" transform="rotate(45 199 112)"/>
+ <ellipse cx="78" cy="196" rx="18" ry="39" transform="rotate(-55 78 196)"/><ellipse cx="250" cy="202" rx="18" ry="38" transform="rotate(43 250 202)"/>
+ <ellipse cx="1068" cy="611" rx="18" ry="39" transform="rotate(18 1068 611)"/><ellipse cx="1225" cy="627" rx="18" ry="38" transform="rotate(-36 1225 627)"/>
+ <ellipse cx="1182" cy="550" rx="19" ry="38" transform="rotate(-55 1182 550)"/><ellipse cx="1001" cy="518" rx="18" ry="39" transform="rotate(45 1001 518)"/>
+ <ellipse cx="1122" cy="434" rx="18" ry="39" transform="rotate(-55 1122 434)"/><ellipse cx="950" cy="428" rx="18" ry="38" transform="rotate(43 950 428)"/>
+</g>
+<!-- Gold separators, diamonds and sparkles from the opening-cover language -->
+<g fill="none" stroke="url(#gold)" stroke-width="2.2" opacity=".95">
+ <path d="M235 140 C360 140 420 140 500 140 C530 140 545 122 565 122 C585 122 600 140 630 140 C710 140 770 140 895 140"/>
+ <path d="M490 140 Q565 92 640 140 M520 140 Q565 167 610 140"/>
+</g>
+<g fill="#C6AB78" opacity=".85"><circle cx="565" cy="122" r="4.5"/><path d="M565 130 l6 9 -6 9 -6-9z"/></g>
+<g fill="#C7AD7B" opacity=".72"><path d="M278 430 l6 12 12 6 -12 6 -6 12 -6-12 -12-6 12-6z"/><path d="M922 395 l5 10 10 5 -10 5 -5 10 -5-10 -10-5 10-5z"/><circle cx="318" cy="462" r="3.5"/><circle cx="884" cy="448" r="3"/></g>
+<rect x="12" y="12" width="1176" height="606" rx="10" fill="none" stroke="#FFFFFF" stroke-opacity=".74" stroke-width="2"/>
+</svg>

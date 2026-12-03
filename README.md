@@ -36,3 +36,7 @@ Lihat `README-V4.14-BINGKAI-BUNGA-WHATSAPP.md` untuk kemas kini bingkai bunga pa
 ## V4.15 WhatsApp Floral Cache Fix
 
 Lihat `README-V4.15-WHATSAPP-FLORAL-CACHE-FIX.md`. Penting: upload semua fail dan kongsi pautan versi baharu selepas publish.
+
+## V4.16 — WhatsApp Preview Matched to Opening Cover
+
+Lihat `README-V4.16-WHATSAPP-SAMA-DENGAN-COVER.md`. Tema Blue Serenity kini menghasilkan imej WhatsApp dengan reka bentuk yang sama seperti cover Buka Jemputan.
