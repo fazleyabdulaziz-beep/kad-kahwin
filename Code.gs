@@ -223,8 +223,11 @@ function buildGitHubSharePageHtml_(w,shareUrl,imageUrl,redirectUrl){
     '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'+
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+t+'">'+
     '<meta name="twitter:description" content="'+desc+'"><meta name="twitter:image" content="'+img+'">'+
-    '<meta name="robots" content="index,follow"></head><body style="font-family:Arial,sans-serif;text-align:center;padding:48px 20px;color:#294b68">'+
-    '<h1>'+t+'</h1><p>'+desc+'</p><p>Membuka jemputan…</p><p><a href="'+target+'">Tekan di sini jika jemputan tidak dibuka secara automatik</a></p>'+    '<script>setTimeout(function(){window.location.replace('+JSON.stringify(redirectUrl)+');},650);</script></body></html>';
+    '<meta name="robots" content="index,follow">'+
+    // Keep Open Graph metadata in the initial HTML for WhatsApp crawlers. Human visitors redirect immediately,
+    // before the body paints, so they never see a temporary text-only share page.
+    '<script>(function(){var ua=navigator.userAgent||\'\';var bot=/(WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterest|Googlebot)/i.test(ua);if(!bot){window.location.replace('+JSON.stringify(redirectUrl)+');}})();</script>'+
+    '</head><body style="margin:0;padding:0;background:#edf4fa"><noscript><main style="font-family:Arial,sans-serif;text-align:center;padding:40px 20px;color:#294b68"><h1>'+t+'</h1><p>'+desc+'</p><a href="'+target+'">Buka jemputan</a></main></noscript></body></html>';
 }
 function publishGitHubSharePage_(w,version,image){
   const cfg=githubConfig_(),slug=slugify_(w.slug||'wedding');
