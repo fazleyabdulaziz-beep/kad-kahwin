@@ -32,3 +32,8 @@
 - HTML references dan nama aset disemak.
 - Render contoh WhatsApp 1200×630 dibuat menggunakan crop daripada artwork cover yang sama dan bingkai bunga v420.
 - Ujian publish sebenar dan crawler WhatsApp memerlukan deployment ke GitHub Pages milik pengguna.
+
+
+## V4.21 — Navigasi Google Maps Sahaja
+- Halaman jemputan hanya memaparkan pautan Google Maps untuk peta dan pandu arah.
+- Tiada perubahan Apps Script, GitHub Token atau proses penerbitan WhatsApp.
