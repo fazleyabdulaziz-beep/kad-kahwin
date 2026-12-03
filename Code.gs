@@ -128,9 +128,9 @@ function publish_(user,d){
   const row=findWedding_(d.weddingId); assertAccess_(user,row);
   const sh=sheet_(T.WEDDINGS),draft=JSON.parse(sh.getRange(row.row,5).getValue()||'{}');
   const version=String(Date.now());
-  // Generate the share image and static Open Graph page in the existing GitHub Pages repo.
+  // Generate the share image and static Open Graph page in the existing Netlify repo.
   // GitHub credentials stay in Apps Script Script Properties; never expose them to the browser.
-  const share=publishGitHubSharePage_(draft,version,d.shareImage||{});
+  const share=publishNetlifySharePage_(draft,version,d.shareImage||{});
   draft.shareVersion=version;
   draft.shareImageUrl=share.imageUrl;
   draft.sharePageUrl=share.shareUrl;
@@ -142,40 +142,52 @@ function publish_(user,d){
 }
 
 /**
- * Initialize non-secret defaults from this project's existing GitHub Pages URL.
- * Run once from the Apps Script editor after deploying this backend version.
- * Add GITHUB_TOKEN manually under Project Settings > Script properties.
+ * Configure the GitHub repository that Netlify deploys from.
+ * Run once in Apps Script. Keep GITHUB_TOKEN in Script Properties.
+ * After the Netlify site is created, set PUBLIC_SITE_BASE_URL to its public URL.
  */
-function setupGitHubPreviewDefaults(){
+function setupNetlifyPreviewDefaults(){
   const props=PropertiesService.getScriptProperties();
   const defaults={
     GITHUB_OWNER:'fazleyabdulaziz-beep',
     GITHUB_REPO:'kad-kahwin',
-    GITHUB_BRANCH:'main',
-    GITHUB_PAGES_BASE:'https://fazleyabdulaziz-beep.github.io/kad-kahwin/'
+    GITHUB_BRANCH:'main'
   };
   Object.keys(defaults).forEach(k=>{if(!props.getProperty(k))props.setProperty(k,defaults[k]);});
-  return 'Defaults GitHub Pages telah disediakan. Tambah GITHUB_TOKEN dalam Script Properties, kemudian jalankan testGitHubPreviewConnection().';
+  return 'Tetapan repository disediakan. Tambah PUBLIC_SITE_BASE_URL=https://NAMA-SITE.netlify.app/ dan kekalkan GITHUB_TOKEN sedia ada. Kemudian jalankan testNetlifyPreviewConnection().';
 }
 
-/** Verify the repo and token can read the selected repository. */
-function testGitHubPreviewConnection(){
+// Legacy menu/function name retained so older setup notes do not break.
+function setupGitHubPreviewDefaults(){return setupNetlifyPreviewDefaults();}
+
+/** Verify GitHub token/repository and the public Netlify production URL. */
+function testNetlifyPreviewConnection(){
   const cfg=githubConfig_();
-  const url='https://api.github.com/repos/'+encodeURIComponent(cfg.owner)+'/'+encodeURIComponent(cfg.repo);
-  const res=UrlFetchApp.fetch(url,{method:'get',headers:githubHeaders_(cfg),muteHttpExceptions:true});
-  const status=res.getResponseCode();
+  const repoUrl='https://api.github.com/repos/'+encodeURIComponent(cfg.owner)+'/'+encodeURIComponent(cfg.repo);
+  const repoRes=UrlFetchApp.fetch(repoUrl,{method:'get',headers:githubHeaders_(cfg),muteHttpExceptions:true});
+  const status=repoRes.getResponseCode();
   if(status!==200){
     let msg='GitHub API returned HTTP '+status+'.';
-    try{msg+=' '+(JSON.parse(res.getContentText()).message||'');}catch(e){}
-    throw new Error(msg+' Semak owner, repo, token dan akses repository.');
+    try{msg+=' '+(JSON.parse(repoRes.getContentText()).message||'');}catch(e){}
+    throw new Error(msg+' Semak owner, repo, token dan akses Contents: Read and write.');
   }
-  const repo=JSON.parse(res.getContentText());
-  const branchNote=repo.default_branch&&repo.default_branch!==cfg.branch?' Default branch repository ialah '+repo.default_branch+'; pastikan GITHUB_BRANCH menunjuk branch yang digunakan oleh GitHub Pages.':'';
-  // Check the public Pages URL without requiring extra 'Pages' token permissions.
-  let pagesStatus='';
-  try{const publicPage=UrlFetchApp.fetch(cfg.pagesBase,{method:'get',followRedirects:true,muteHttpExceptions:true});pagesStatus='HTTP '+publicPage.getResponseCode();if(publicPage.getResponseCode()!==200)throw new Error(pagesStatus);}catch(e){throw new Error('GitHub repository boleh dicapai tetapi laman GitHub Pages belum boleh dibuka ('+(e.message||pagesStatus)+'). Pastikan Pages diaktifkan dan GITHUB_PAGES_BASE betul.');}
-  return 'Sambungan GitHub dan GitHub Pages berjaya. Repository: '+repo.full_name+'. Branch upload: '+cfg.branch+'.'+branchNote+' URL Pages: '+cfg.pagesBase+'. Token hanya perlukan Contents: Read and write.';
+  const repo=JSON.parse(repoRes.getContentText());
+  let siteStatus='';
+  try{
+    const publicSite=UrlFetchApp.fetch(cfg.siteBase+'?netlify-check='+Date.now(),{method:'get',followRedirects:true,muteHttpExceptions:true,headers:{'Cache-Control':'no-cache'}});
+    siteStatus='HTTP '+publicSite.getResponseCode();
+    if(publicSite.getResponseCode()!==200)throw new Error(siteStatus);
+    const body=publicSite.getContentText();
+    if(body.indexOf('<html')<0&&body.indexOf('<!doctype')<0)throw new Error('URL tidak memulangkan halaman HTML.');
+  }catch(e){
+    throw new Error('GitHub repository boleh dicapai tetapi URL Netlify belum boleh dibuka secara awam ('+(e.message||siteStatus)+'). Pastikan Netlify telah deploy, site ditetapkan Public dan PUBLIC_SITE_BASE_URL betul.');
+  }
+  const branchNote=repo.default_branch&&repo.default_branch!==cfg.branch?' Default branch GitHub ialah '+repo.default_branch+'; pastikan GITHUB_BRANCH menunjuk branch yang Netlify deploy.':'';
+  return 'Sambungan GitHub + Netlify berjaya. Repository: '+repo.full_name+'. Branch: '+cfg.branch+'. URL awam: '+cfg.siteBase+'.'+branchNote;
 }
+
+// Backward-compatible function name; it now checks the Netlify deployment.
+function testGitHubPreviewConnection(){return testNetlifyPreviewConnection();}
 
 function githubConfig_(){
   const p=PropertiesService.getScriptProperties();
@@ -184,33 +196,58 @@ function githubConfig_(){
     owner:String(p.getProperty('GITHUB_OWNER')||'').trim(),
     repo:String(p.getProperty('GITHUB_REPO')||'').trim(),
     branch:String(p.getProperty('GITHUB_BRANCH')||'main').trim(),
-    pagesBase:String(p.getProperty('GITHUB_PAGES_BASE')||'').trim()
+    siteBase:String(p.getProperty('PUBLIC_SITE_BASE_URL')||p.getProperty('NETLIFY_SITE_URL')||p.getProperty('GITHUB_PAGES_BASE')||'').trim()
   };
   if(!cfg.token)throw new Error('Konfigurasi GitHub belum lengkap: tambah GITHUB_TOKEN dalam Apps Script → Project Settings → Script properties.');
-  if(!cfg.owner||!cfg.repo||!cfg.pagesBase)throw new Error('Tetapan GITHUB_OWNER, GITHUB_REPO atau GITHUB_PAGES_BASE belum lengkap. Jalankan setupGitHubPreviewDefaults() atau isi Script Properties.');
-  if(!/^https:\/\//i.test(cfg.pagesBase))throw new Error('GITHUB_PAGES_BASE mesti URL HTTPS GitHub Pages yang sah.');
-  cfg.pagesBase=cfg.pagesBase.replace(/\/+$/,'')+'/';
+  if(!cfg.owner||!cfg.repo||!cfg.siteBase)throw new Error('Tetapan GITHUB_OWNER, GITHUB_REPO atau PUBLIC_SITE_BASE_URL belum lengkap. Masukkan URL Netlify dalam Script Properties.');
+  if(!/^https:\/\//i.test(cfg.siteBase))throw new Error('PUBLIC_SITE_BASE_URL mesti alamat HTTPS Netlify, contohnya https://jemputan-kahwin.netlify.app/');
+  cfg.siteBase=cfg.siteBase.replace(/\/+$/,'')+'/';
   return cfg;
 }
+
 function githubHeaders_(cfg){return {Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'Jemputan-Google-Apps-Script'};}
 function githubPath_(path){return String(path).split('/').map(encodeURIComponent).join('/');}
-function githubPutBase64File_(cfg,path,base64,message){
-  const api='https://api.github.com/repos/'+encodeURIComponent(cfg.owner)+'/'+encodeURIComponent(cfg.repo)+'/contents/'+githubPath_(path);
-  const headers=githubHeaders_(cfg);
-  const get=UrlFetchApp.fetch(api+'?ref='+encodeURIComponent(cfg.branch),{method:'get',headers:headers,muteHttpExceptions:true});
-  const getStatus=get.getResponseCode();
-  let sha='';
-  if(getStatus===200){try{sha=JSON.parse(get.getContentText()).sha||'';}catch(e){throw new Error('GitHub tidak memulangkan maklumat fail sedia ada untuk '+path+'.');}}
-  else if(getStatus!==404){let msg='HTTP '+getStatus;try{msg=JSON.parse(get.getContentText()).message||msg;}catch(e){}throw new Error('Gagal menyemak fail GitHub '+path+': '+msg);}
-  const payload={message:message,content:base64,branch:cfg.branch};
-  if(sha)payload.sha=sha;
-  const put=UrlFetchApp.fetch(api,{method:'put',contentType:'application/json',headers:headers,payload:JSON.stringify(payload),muteHttpExceptions:true});
-  const status=put.getResponseCode();
-  if(status!==200&&status!==201){let msg='HTTP '+status;try{msg=JSON.parse(put.getContentText()).message||msg;}catch(e){}throw new Error('GitHub gagal menyimpan '+path+': '+msg);}
-  return JSON.parse(put.getContentText());
+function githubApiJson_(cfg,path,method,body,expectedStatuses){
+  const options={method:String(method||'get').toLowerCase(),headers:githubHeaders_(cfg),muteHttpExceptions:true,followRedirects:true};
+  if(body!==null&&body!==undefined){options.contentType='application/json';options.payload=JSON.stringify(body);}
+  const res=UrlFetchApp.fetch('https://api.github.com/repos/'+encodeURIComponent(cfg.owner)+'/'+encodeURIComponent(cfg.repo)+'/'+githubPath_(path),options);
+  const status=res.getResponseCode();
+  let parsed={};try{parsed=JSON.parse(res.getContentText()||'{}');}catch(e){}
+  if((expectedStatuses||[200]).indexOf(status)<0){
+    const detail=parsed.message||res.getContentText().slice(0,400)||('HTTP '+status);
+    throw new Error('GitHub API '+String(method).toUpperCase()+' '+path+' gagal ('+status+'): '+detail);
+  }
+  return parsed;
 }
+function githubCreateBlob_(cfg,base64){
+  const result=githubApiJson_(cfg,'git/blobs','post',{content:String(base64),encoding:'base64'},[201]);
+  if(!result.sha)throw new Error('GitHub tidak memulangkan SHA untuk fail preview.');
+  return result.sha;
+}
+/** Commit the preview JPEG and metadata HTML atomically, so Netlify receives one deploy trigger per publish. */
+function githubCommitFilesOneCommit_(cfg,files,message){
+  const refPath='git/ref/heads/'+cfg.branch;
+  const ref=githubApiJson_(cfg,refPath,'get',null,[200]);
+  const parentSha=ref&&ref.object&&ref.object.sha;
+  if(!parentSha)throw new Error('GitHub tidak dapat membaca commit semasa pada branch '+cfg.branch+'.');
+  const parent=githubApiJson_(cfg,'git/commits/'+encodeURIComponent(parentSha),'get',null,[200]);
+  const baseTree=parent&&parent.tree&&parent.tree.sha;
+  if(!baseTree)throw new Error('GitHub tidak dapat membaca tree semasa.');
+  const entries=[];
+  (files||[]).forEach(file=>{
+    const blobSha=githubCreateBlob_(cfg,file.base64);
+    entries.push({path:String(file.path),mode:'100644',type:'blob',sha:blobSha});
+  });
+  const tree=githubApiJson_(cfg,'git/trees','post',{base_tree:baseTree,tree:entries},[201]);
+  if(!tree.sha)throw new Error('GitHub gagal membina tree untuk fail preview.');
+  const commit=githubApiJson_(cfg,'git/commits','post',{message:String(message||'Jemputan: publish WhatsApp share preview'),tree:tree.sha,parents:[parentSha]},[201]);
+  if(!commit.sha)throw new Error('GitHub gagal mencipta commit penerbitan.');
+  githubApiJson_(cfg,'git/refs/heads/'+cfg.branch,'patch',{sha:commit.sha,force:false},[200]);
+  return commit.sha;
+}
+
 function escapeHtml_(v){return String(v==null?'':v).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
-function buildGitHubSharePageHtml_(w,shareUrl,imageUrl,redirectUrl){
+function buildSharePageHtml_(w,shareUrl,imageUrl,redirectUrl){
   const groom=String(w.groomName||'').trim(),bride=String(w.brideName||'').trim();
   const couple=[groom,bride].filter(Boolean).join(' & ')||String(w.title||'Jemputan Digital Walimatulurus');
   const title=couple+' | '+String(w.coverTitle||'Jemputan Walimatulurus').replace(/\s+/g,' ').trim();
@@ -227,46 +264,45 @@ function buildGitHubSharePageHtml_(w,shareUrl,imageUrl,redirectUrl){
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+t+'">'+
     '<meta name="twitter:description" content="'+desc+'"><meta name="twitter:image" content="'+img+'">'+
     '<meta name="robots" content="index,follow">'+
-    // Social crawlers read the Open Graph tags from the initial HTML and do not need JavaScript.
-    // Human browsers execute this immediate redirect before any temporary body content can paint.
+    // Social crawlers read the Open Graph tags from the initial HTML; visitors redirect immediately.
     '<script>window.location.replace('+JSON.stringify(redirectUrl)+');</script>'+ 
     '</head><body style="margin:0;background:#edf4fa"><noscript><p style="font:16px Arial,sans-serif;text-align:center;padding:40px"><a href="'+target+'">Buka jemputan</a></p></noscript></body></html>';
 }
 
-function publishGitHubSharePage_(w,version,image){
+function publishNetlifySharePage_(w,version,image){
   const cfg=githubConfig_(),slug=slugify_(w.slug||'wedding');
   const mime=String(image.mimeType||'');
-  if(mime!=='image/jpeg')throw new Error('Format imej WhatsApp mesti JPEG. Refresh Dashboard dan cuba terbitkan semula.');
+  if(mime!=='image/jpeg')throw new Error('Format imej WhatsApp mesti JPEG. Muat semula Dashboard dan cuba terbitkan semula.');
   const imageBase64=String(image.data||'').replace(/^data:image\/jpeg;base64,/i,'').replace(/\s/g,'');
   if(!imageBase64)throw new Error('Data gambar preview tiada. Cuba tekan Terbitkan semula.');
-  let bytes;
-  try{bytes=Utilities.base64Decode(imageBase64);}catch(e){throw new Error('Data gambar preview tidak sah.');}
-  if(bytes.length>560*1024)throw new Error('Gambar preview melebihi 560 KB. WhatsApp mungkin tidak memaparkan imej yang terlalu besar.');
+  let bytes;try{bytes=Utilities.base64Decode(imageBase64);}catch(e){throw new Error('Data gambar preview tidak sah.');}
+  if(bytes.length>560*1024)throw new Error('Gambar preview melebihi 560 KB.');
   const safeVersion=String(version||Date.now()).replace(/[^0-9a-zA-Z-]/g,'');
-  // Publish immutable versioned paths. WhatsApp and other social crawlers can cache
-  // the old image aggressively; a fresh pathname guarantees the new floral artwork is fetched.
+  // Immutable version paths prevent stale WhatsApp previews; the same repo commit triggers one Netlify production deploy.
   const imagePath='assets/share-previews/'+slug+'-'+safeVersion+'.jpg';
   const sharePath='s/'+slug+'/'+safeVersion+'/';
-  const imageUrl=cfg.pagesBase+imagePath;
-  const shareUrl=cfg.pagesBase+sharePath;
-  const redirectUrl=cfg.pagesBase+'invite.html?w='+encodeURIComponent(slug);
-  githubPutBase64File_(cfg,imagePath,imageBase64,'Jemputan: publish WhatsApp JPEG preview '+slug+' '+safeVersion);
-  const html=buildGitHubSharePageHtml_(w,shareUrl,imageUrl,redirectUrl);
+  const imageUrl=cfg.siteBase+imagePath;
+  const shareUrl=cfg.siteBase+sharePath;
+  const redirectUrl=cfg.siteBase+'invite.html?w='+encodeURIComponent(slug);
+  const html=buildSharePageHtml_(w,shareUrl,imageUrl,redirectUrl);
   const htmlBase64=Utilities.base64Encode(Utilities.newBlob(html,'text/html','index.html').getBytes());
   const pagePath=sharePath+'index.html';
-  githubPutBase64File_(cfg,pagePath,htmlBase64,'Jemputan: publish WhatsApp share page '+slug+' '+safeVersion);
-  verifyGitHubPagesShare_(shareUrl,imageUrl,titleForShare_(w),safeVersion);
-  return {shareUrl:shareUrl,imageUrl:imageUrl,pagePath:pagePath};
+  const commitSha=githubCommitFilesOneCommit_(cfg,[
+    {path:imagePath,base64:imageBase64},
+    {path:pagePath,base64:htmlBase64}
+  ],'Jemputan: publish Netlify WhatsApp preview '+slug+' '+safeVersion);
+  verifyNetlifyShare_(shareUrl,imageUrl,titleForShare_(w),safeVersion);
+  return {shareUrl:shareUrl,imageUrl:imageUrl,pagePath:pagePath,commitSha:commitSha};
 }
 function titleForShare_(w){
   const couple=[String(w.groomName||'').trim(),String(w.brideName||'').trim()].filter(Boolean).join(' & ')||String(w.title||'Jemputan Digital Walimatulurus');
   return couple+' | '+String(w.coverTitle||'Jemputan Walimatulurus').replace(/\s+/g,' ').trim();
 }
-/** Wait until GitHub Pages serves the just-uploaded metadata page and its public JPEG. */
-function verifyGitHubPagesShare_(shareUrl,imageUrl,expectedTitle,version){
+/** Wait for Netlify to deploy the newly committed metadata page and JPEG. */
+function verifyNetlifyShare_(shareUrl,imageUrl,expectedTitle,version){
   const check='?verify='+encodeURIComponent(version)+'-'+Date.now();
   let lastPage='belum tersedia',lastImage='belum tersedia';
-  for(let i=0;i<40;i++){
+  for(let i=0;i<60;i++){
     try{
       const pageRes=UrlFetchApp.fetch(shareUrl+check,{method:'get',followRedirects:true,muteHttpExceptions:true,headers:{'Cache-Control':'no-cache'}});
       const ps=pageRes.getResponseCode();
@@ -283,9 +319,9 @@ function verifyGitHubPagesShare_(shareUrl,imageUrl,expectedTitle,version){
       else lastImage='HTTP '+is+', '+(ct||'jenis fail tidak diketahui')+', '+length+' bytes';
     }catch(e){lastImage=String(e.message||e);}
     if(lastPage==='OK'&&lastImage==='OK')return true;
-    Utilities.sleep(2000);
+    Utilities.sleep(2500);
   }
-  throw new Error('GitHub menerima fail, tetapi GitHub Pages belum dapat menghidangkan preview secara awam. Halaman: '+lastPage+'. Imej: '+lastImage+'. Semak Pages → Deployments dan pastikan sumber Pages menggunakan branch '+githubConfig_().branch+'. Cuba Terbitkan semula selepas Pages selesai deploy.');
+  throw new Error('GitHub telah menerima satu commit preview, tetapi Netlify belum selesai menerbitkannya. Halaman: '+lastPage+'. Imej: '+lastImage+'. Semak Netlify → Deploys, pastikan site Public, branch '+githubConfig_().branch+' dan PUBLIC_SITE_BASE_URL betul. Cuba buka semula selepas deploy selesai.');
 }
 
 function publicWedding_(slug){

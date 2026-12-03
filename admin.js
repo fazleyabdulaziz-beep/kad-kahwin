@@ -3,7 +3,7 @@
  const K=['groomName','brideName','eventDate','eventTime','venueName','venueAddress','mapLat','mapLng','title','slug','openingText','welcomeText','invitationText','musicUrl','coverTitle','coverTagline','bismillah','coverButtonText','heroImage','shareImageUrl','shareVersion'],C=[],B=['showHero','showCountdown','showWelcome','showDetails','showMap','showRsvp','showGallery','showWishes','showFooter','musicOff'];let pend=0;const bar=on=>{pend+=on?1:-1;$('bar').className=pend>0?'on':'end';};const store=t=>{sessionStorage.setItem('jemputan_token',t);if($('remember')&&$('remember').checked)localStorage.setItem('jemputan_token',t);},clearTok=()=>{sessionStorage.removeItem('jemputan_token');localStorage.removeItem('jemputan_token');};const busy=async(b,t,fn)=>{const o=b.textContent;b.disabled=true;b.textContent=t;try{return await fn();}finally{b.disabled=false;b.textContent=o;}};
  const publicBase=()=>String(cfg.PUBLIC_BASE_URL||new URL('./',location.href).href).replace(/\?.*$/,'').replace(/\/?$/,'/');
  const shareUrl=(s,v)=>v?publicBase()+'s/'+encodeURIComponent(s)+'/'+encodeURIComponent(v)+'/':publicBase()+'invite.html?w='+encodeURIComponent(s);
- const call=async(action,data={})=>{bar(1);try{return await call0(action,data);}finally{bar(0);}};const call0=async(action,data={})=>{if(!cfg.API_URL||cfg.API_URL.includes('PASTE_'))throw new Error('Masukkan Apps Script Web App URL dalam saas-config.js dahulu.');let r;try{r=await fetch(cfg.API_URL,{method:'POST',body:JSON.stringify({action,token,...data}),signal:AbortSignal.timeout(action==='uploadImage'?90000:action==='publish'?180000:30000)});}catch(e){throw new Error('Tidak dapat menghubungi Google Apps Script. Semak URL API, deployment dan sambungan internet.');}let j;try{j=await r.json();}catch(e){throw new Error('Respons API bukan JSON. Deploy semula Apps Script sebagai Web App dan pilih New version.');}if(!j.ok)throw new Error(j.error||'Permintaan gagal.');return j;};
+ const call=async(action,data={})=>{bar(1);try{return await call0(action,data);}finally{bar(0);}};const call0=async(action,data={})=>{if(!cfg.API_URL||cfg.API_URL.includes('PASTE_'))throw new Error('Masukkan Apps Script Web App URL dalam saas-config.js dahulu.');let r;try{r=await fetch(cfg.API_URL,{method:'POST',body:JSON.stringify({action,token,...data}),signal:AbortSignal.timeout(action==='uploadImage'?90000:action==='publish'?300000:30000)});}catch(e){throw new Error('Tidak dapat menghubungi Google Apps Script. Semak URL API, deployment dan sambungan internet.');}let j;try{j=await r.json();}catch(e){throw new Error('Respons API bukan JSON. Deploy semula Apps Script sebagai Web App dan pilih New version.');}if(!j.ok)throw new Error(j.error||'Permintaan gagal.');return j;};
  const toast=m=>{$('toast').textContent=m;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2800)};
  function showLogin(){ $('loginView').classList.remove('hidden');$('appView').classList.add('hidden'); }
  function showApp(){ $('loginView').classList.add('hidden');$('appView').classList.remove('hidden');$('userEmail').textContent=me.email;$('settingsEmail').textContent=me.email; }
@@ -104,7 +104,7 @@
    }
   }catch(err){console.warn('Direct preview call:',err);}
   try{target.postMessage({jemputanPreview:c,previewStage:stage},location.origin);setPreviewStatus('Mengemas kini pratonton…');return true;}
-  catch(err){setPreviewStatus('Pratonton tidak dapat dimuatkan. Semak fail invite.html dan public.js di GitHub Pages.',true);console.error(err);return false;}
+  catch(err){setPreviewStatus('Pratonton tidak dapat dimuatkan. Semak fail invite.html dan public.js di Netlify.',true);console.error(err);return false;}
  }
  function setPreviewStage(stage){pvStage=['cover','invite','whatsapp'].includes(stage)?stage:'cover';document.querySelectorAll('[data-preview-stage]').forEach(b=>b.classList.toggle('active',b.dataset.previewStage===pvStage));$('pvTitle').textContent=stageLabels[pvStage];$('pvWebWrap').classList.toggle('hidden',pvStage==='whatsapp');$('pvWhatsAppWrap').classList.toggle('hidden',pvStage!=='whatsapp');updatePreview();}
  document.querySelectorAll('[data-preview-stage]').forEach(b=>b.addEventListener('click',()=>setPreviewStage(b.dataset.previewStage)));
@@ -156,7 +156,7 @@
    const timer=setTimeout(()=>finish(new Error(label+' mengambil masa terlalu lama untuk dimuatkan.')),7000);
    function finish(err){if(finished)return;finished=true;clearTimeout(timer);if(err)reject(err);else resolve(img);}
    img.onload=()=>{if((expectedW&&img.naturalWidth!==expectedW)||(expectedH&&img.naturalHeight!==expectedH))finish(new Error('Saiz aset '+label+' tidak sah.'));else finish();};
-   img.onerror=()=>finish(new Error(label+' tidak dapat dimuatkan. Pastikan aset V4.20 dimuat naik ke GitHub Pages dan deployment selesai.'));
+   img.onerror=()=>finish(new Error(label+' tidak dapat dimuatkan. Pastikan aset V4.20 dimuat naik ke Netlify dan deployment selesai.'));
    img.src=new URL(path+'?v=420',document.baseURI).href;
   });
  }
@@ -193,7 +193,7 @@
   await waitForInvitationFonts();
   // Do not silently use a different background: the WhatsApp preview must match Buka Jemputan.
   let coverArt,floralFrame;
-  try{coverArt=await loadBlueCoverShareArt();}catch(err){throw new Error('Background WhatsApp yang sama dengan halaman Buka Jemputan gagal dimuatkan. Pastikan assets/blue-serenity-cover-v420.jpg telah dimuat naik dan GitHub Pages selesai deploy. '+(err.message||''));}
+  try{coverArt=await loadBlueCoverShareArt();}catch(err){throw new Error('Background WhatsApp yang sama dengan halaman Buka Jemputan gagal dimuatkan. Pastikan assets/blue-serenity-cover-v420.jpg telah dimuat naik dan Netlify selesai deploy. '+(err.message||''));}
   try{floralFrame=await loadWhatsAppFloralFrame();}catch(err){throw new Error('Bingkai bunga WhatsApp tidak dapat dimuatkan. Pastikan assets/whatsapp-floral-frame-v420.png telah dimuat naik. '+(err.message||''));}
   drawCoverArtworkLandscape(g,coverArt,W,H);
   drawBlueSerenityWhatsAppCover(g,c,W,H);
@@ -261,7 +261,7 @@
    if(previewBlob.type!=='image/jpeg')throw new Error('Format preview mesti JPEG. Muat semula Dashboard dan cuba lagi.');
    if(previewBlob.size>560*1024)throw new Error('Gambar preview mesti bawah 560 KB untuk WhatsApp.');
    const previewData=await blobToBase64(previewBlob);
-   toast('Menerbitkan halaman preview ke GitHub Pages…');
+   toast('Menerbitkan halaman preview ke Netlify…');
    const r=await call('publish',{weddingId:current.id,shareImage:{mimeType:'image/jpeg',data:previewData}});
    if(!r.shareUrl||!r.shareImageUrl||!r.shareVersion)throw new Error('Apps Script masih menggunakan versi lama atau gagal memulangkan pautan preview. Gantikan Code.gs dan deploy sebagai New version.');
    $('editorForm').elements.shareImageUrl.value=r.shareImageUrl||'';

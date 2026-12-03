@@ -1,0 +1,5 @@
+[build]
+  command = ""
+  publish = "."
+
+# This is a plain HTML/CSS/JS site. There is no framework build step.
