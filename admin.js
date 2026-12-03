@@ -110,7 +110,24 @@
  document.querySelectorAll('[data-preview-stage]').forEach(b=>b.addEventListener('click',()=>setPreviewStage(b.dataset.previewStage)));
  $('pv').addEventListener('load',()=>{const frame=$('pv').contentWindow;if(frame&&typeof frame.__setJemputanPreview==='function'){setPreviewStatus('Pratonton tersedia');if(current)updatePreview();}else{setPreviewStatus('Halaman invite.html dibuka tetapi skrip pratonton tidak berjalan. Pastikan public.js versi terkini dimuat naik.',true);}});
  $('pv').addEventListener('error',()=>setPreviewStatus('Gagal membuka invite.html. Pastikan fail invite.html dimuat naik bersama index.html.',true));
- async function paintWhatsAppPreview(c,seq){try{const dataUrl=await makeWhatsAppPreview(c,'dataURL');if(seq!==pvRenderSeq)return;$('waPreviewImg').src=dataUrl;const names=[c.groomName||'Nama Pengantin Lelaki',c.brideName||'Nama Pengantin Perempuan'].join(' & ');$('waPreviewTitle').textContent=names+' | Jemputan Walimatulurus';$('waPreviewDesc').textContent=[c.coverTagline,formatEventDate(c.eventDate),c.venueName,c.venueAddress].filter(Boolean).join(' · ')||'Jemputan digital untuk meraikan hari bahagia.';let host='Pautan jemputan';try{host=new URL(shareUrl(c.slug||current?.slug||'',c.shareVersion||'')).host;}catch(e){}$('waPreviewDomain').textContent=host;}catch(e){console.warn('WhatsApp preview:',e);setPreviewStatus('Preview WhatsApp gagal dijana. Semak butiran dan warna.',true);}}
+ async function paintWhatsAppPreview(c,seq){
+  const status=$('waPreviewAssetStatus'),img=$('waPreviewImg');
+  try{
+   if(status){status.classList.remove('error');status.textContent=c.whatsappFloralFrame===false?'Bingkai bunga dimatikan.':'Sedang memuatkan bingkai bunga…';}
+   const dataUrl=await makeWhatsAppPreview(c,'dataURL');if(seq!==pvRenderSeq)return;
+   img.src=dataUrl;
+   const names=[c.groomName||'Nama Pengantin Lelaki',c.brideName||'Nama Pengantin Perempuan'].join(' & ');
+   $('waPreviewTitle').textContent=names+' | Jemputan Walimatulurus';
+   $('waPreviewDesc').textContent=[c.coverTagline,formatEventDate(c.eventDate),c.venueName,c.venueAddress].filter(Boolean).join(' · ')||'Jemputan digital untuk meraikan hari bahagia.';
+   let host='Pautan jemputan';try{host=new URL(shareUrl(c.slug||current?.slug||'',c.shareVersion||'')).host;}catch(e){}$('waPreviewDomain').textContent=host;
+   if(status){status.classList.remove('error');status.textContent=c.whatsappFloralFrame===false?'Pratonton dikemas kini · Bingkai bunga dimatikan':'Pratonton dikemas kini · Bingkai bunga aktif';}
+  }catch(e){
+   console.warn('WhatsApp preview:',e);
+   if(seq!==pvRenderSeq)return;
+   img.removeAttribute('src');
+   if(status){status.classList.add('error');status.textContent=e.message||'Pratonton WhatsApp gagal dijana.';}
+  }
+ }
  function updatePreview(){clearTimeout(pvT);pvT=setTimeout(()=>{if(!current)return;const c=readForm(),seq=++pvRenderSeq;sendPreviewToFrame(c);paintWhatsAppPreview(c,seq);},180);}
  window.addEventListener('message',e=>{if((e.origin===location.origin||e.origin==='null')&&e.data&&e.data.jemputanReady&&current)updatePreview();});
  const PRE={'Hijau Sage':['#294637','#71866c','#f7f3e9','#b99b60'],'Biru Laut':['#1f4f86','#5b86b0','#eef4fb','#c9a86a'],'Biru Navy':['#14305a','#4f7cb0','#f4f7fb','#c9a86a'],'Biru Dusty':['#3e5c76','#748cab','#f0ebd8','#b8a07a'],'Blue Serenity':['#476E91','#87A7C3','#EAF3FA','#B9A77D']},DP={classic:'Hijau Sage',ocean:'Biru Laut',navy:'Biru Navy',customFloral:'Blue Serenity'};
@@ -132,17 +149,29 @@
  async function saveDraft(){if(!current)throw new Error('Select a wedding first.');const c=readForm();const r=await call('saveDraft',{weddingId:current.id,content:c});content=r.content;current.slug=c.slug;$('editorSlug').textContent='Slug jemputan: '+c.slug;await refresh();return c;}
  $('saveBtn').onclick=e=>busy(e.currentTarget,'Menyimpan…',async()=>{try{await saveDraft();toast('Draf berjaya disimpan');}catch(x){toast(x.message);}});
  let whatsappFloralFramePromise=null;
+ const WHATSAPP_FRAME_ASSET_VERSION='415';
  function loadWhatsAppFloralFrame(){
   if(!whatsappFloralFramePromise){
-   whatsappFloralFramePromise=new Promise(resolve=>{
-    const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>{console.warn('Aset bingkai bunga WhatsApp tidak dapat dimuat.');resolve(null);};
-    img.src='assets/whatsapp-floral-frame.png?v=414';
+   whatsappFloralFramePromise=new Promise((resolve,reject)=>{
+    const img=new Image();
+    img.onload=()=>{
+     if(img.naturalWidth!==1200||img.naturalHeight!==630){reject(new Error('Saiz bingkai bunga tidak sah. Muat naik semula assets/whatsapp-floral-frame.png (1200 × 630).'));return;}
+     resolve(img);
+    };
+    img.onerror=()=>{
+     whatsappFloralFramePromise=null;
+     reject(new Error('Bingkai bunga tidak dapat dimuat. Pastikan assets/whatsapp-floral-frame.png dimuat naik ke GitHub Pages bersama index.html, kemudian refresh Dashboard.'));
+    };
+    const frameUrl=new URL('assets/whatsapp-floral-frame.png?v='+WHATSAPP_FRAME_ASSET_VERSION,document.baseURI);
+    img.src=frameUrl.href;
    });
   }
   return whatsappFloralFramePromise;
  }
  async function makeWhatsAppPreview(c,output='blob'){
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
+  // Do not silently publish a plain image when the floral frame is enabled but unavailable.
+  const floralFrame=(c.whatsappFloralFrame!==false)?await loadWhatsAppFloralFrame():null;
   const W=1200,H=630,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const g=canvas.getContext('2d');
   const isBlue=c.design==='customFloral';
   const palette=isBlue?{bg:c.theme?.customBg||'#EAF3FA',accent:c.theme?.customAccent||'#5E83A5',ink:c.theme?.customText||'#294B68',gold:'#B9A77D'}:{bg:c.theme?.cream||'#F2F5F8',accent:c.theme?.sage||'#6D8EAA',ink:c.theme?.forest||'#294B68',gold:c.theme?.gold||'#B9A77D'};
@@ -170,11 +199,9 @@
   const details=[formatEventDate(c.eventDate),c.venueName||''];const detail=details.filter(Boolean).join('  ·  ');
   g.fillStyle=palette.ink;g.font='500 17px "DM Sans",Arial,sans-serif';drawFit(g,detail,center,526,930,16,'500 18px "DM Sans",Arial,sans-serif',palette.ink);
   g.fillStyle=palette.gold;g.fillRect(center-55,548,110,2);
-  // Optional watercolor floral frame overlay; all invitation text remains live data.
-  if(c.whatsappFloralFrame!==false){
-   const floralFrame=await loadWhatsAppFloralFrame();
-   if(floralFrame){g.save();g.globalAlpha=1;g.drawImage(floralFrame,0,0,W,H);g.restore();}
-  }
+  // Watercolor floral frame overlay is deliberately drawn last so every preview/export uses it.
+  // The frame has a transparent centre; all names and invitation copy remain live data.
+  if(floralFrame){g.save();g.globalAlpha=1;g.drawImage(floralFrame,0,0,W,H);g.restore();}
   if(output==='dataURL')return canvas.toDataURL('image/png');
   return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Gagal menghasilkan gambar preview WhatsApp.')),'image/png'));
  }
@@ -198,7 +225,8 @@
    current.slug=r.slug||c.slug;
    await refresh();
    showLink(r.slug,r.shareVersion,r.shareUrl);
-   toast('Jemputan diterbitkan. Halaman preview WhatsApp telah dijana.');
+   console.info('WhatsApp preview published', {shareUrl:r.shareUrl,imageUrl:r.shareImageUrl,shareVersion:r.shareVersion});
+   toast(c.whatsappFloralFrame!==false?'Jemputan diterbitkan dengan bingkai bunga WhatsApp.':'Jemputan diterbitkan tanpa bingkai bunga.');
   }catch(x){toast('Penerbitan tidak berjaya: '+x.message);}});
  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==t.dataset.tab));});
  const showAll=$('showAllSectionsBtn');if(showAll)showAll.addEventListener('click',()=>{B.filter(k=>k!=='musicOff').forEach(k=>{if($('editorForm').elements[k])$('editorForm').elements[k].checked=true;});updatePreview();toast('Semua seksyen ditetapkan untuk dipaparkan.');});

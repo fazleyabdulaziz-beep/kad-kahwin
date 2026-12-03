@@ -239,17 +239,18 @@ function publishGitHubSharePage_(w,version,image){
   try{bytes=Utilities.base64Decode(imageBase64);}catch(e){throw new Error('Data gambar preview tidak sah.');}
   if(bytes.length>2*1024*1024)throw new Error('Gambar preview melebihi 2 MB. Cuba kurangkan saiz preview.');
   const safeVersion=String(version||Date.now()).replace(/[^0-9a-zA-Z-]/g,'');
-  // Reuse one image per slug to avoid filling the repository with a new PNG on every publish.
-  // The version query string busts social-crawler/image caches.
-  const imagePath='assets/share-previews/'+slug+'.png';
-  const imageUrl=cfg.pagesBase+imagePath+'?v='+encodeURIComponent(safeVersion);
-  const shareUrl=cfg.pagesBase+'s/'+encodeURIComponent(slug)+'/?v='+encodeURIComponent(safeVersion);
+  // Publish immutable versioned paths. WhatsApp and other social crawlers can cache
+  // the old image aggressively; a fresh pathname guarantees the new floral artwork is fetched.
+  const imagePath='assets/share-previews/'+slug+'-'+safeVersion+'.png';
+  const sharePath='s/'+slug+'/'+safeVersion+'/';
+  const imageUrl=cfg.pagesBase+imagePath;
+  const shareUrl=cfg.pagesBase+sharePath;
   const redirectUrl=cfg.pagesBase+'invite.html?w='+encodeURIComponent(slug);
-  githubPutBase64File_(cfg,imagePath,imageBase64,'Jemputan: update WhatsApp preview '+slug);
+  githubPutBase64File_(cfg,imagePath,imageBase64,'Jemputan: publish WhatsApp preview '+slug+' '+safeVersion);
   const html=buildGitHubSharePageHtml_(w,shareUrl,imageUrl,redirectUrl);
   const htmlBase64=Utilities.base64Encode(Utilities.newBlob(html,'text/html','index.html').getBytes());
-  const pagePath='s/'+slug+'/index.html';
-  githubPutBase64File_(cfg,pagePath,htmlBase64,'Jemputan: publish WhatsApp share page '+slug);
+  const pagePath=sharePath+'index.html';
+  githubPutBase64File_(cfg,pagePath,htmlBase64,'Jemputan: publish WhatsApp share page '+slug+' '+safeVersion);
   return {shareUrl:shareUrl,imageUrl:imageUrl,pagePath:pagePath};
 }
 function publicWedding_(slug){

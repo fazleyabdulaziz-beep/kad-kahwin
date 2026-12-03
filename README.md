@@ -31,3 +31,8 @@ Dashboard → open wedding → click **Terbitkan**. Apps Script writes a 1200×6
 ## Versi terkini
 
 Lihat `README-V4.14-BINGKAI-BUNGA-WHATSAPP.md` untuk kemas kini bingkai bunga pada pratonton WhatsApp.
+
+
+## V4.15 WhatsApp Floral Cache Fix
+
+Lihat `README-V4.15-WHATSAPP-FLORAL-CACHE-FIX.md`. Penting: upload semua fail dan kongsi pautan versi baharu selepas publish.
