@@ -28,3 +28,6 @@ Dashboard → open wedding → click **Terbitkan**. Apps Script writes a 1200×6
 - GitHub Pages is public. The generated share pages and preview images are public by design. Do not put secrets or private guest details in them.
 - Gallery and cover uploads still use Google Drive. The GitHub token is only for generating share PNG/HTML files.
 - Existing WhatsApp link previews may be cached. Republish after editing and share the newly returned versioned URL.
+## Versi terkini
+
+Lihat `README-V4.14-BINGKAI-BUNGA-WHATSAPP.md` untuk kemas kini bingkai bunga pada pratonton WhatsApp.

@@ -1,6 +1,6 @@
 (()=>{
  const cfg=window.SAAS_CONFIG||{}, $=id=>document.getElementById(id);let token=sessionStorage.getItem('jemputan_token')||localStorage.getItem('jemputan_token')||'',me=null,current=null,content={};
- const K=['groomName','brideName','eventDate','eventTime','venueName','venueAddress','mapsUrl','title','slug','openingText','welcomeText','invitationText','musicUrl','mapsEmbed','coverTitle','coverTagline','bismillah','coverButtonText','heroImage','shareImageUrl','shareVersion'],B=['showHero','showCountdown','showWelcome','showDetails','showMap','showRsvp','showGallery','showWishes','showFooter','musicOff'];let pend=0;const bar=on=>{pend+=on?1:-1;$('bar').className=pend>0?'on':'end';};const store=t=>{sessionStorage.setItem('jemputan_token',t);if($('remember')&&$('remember').checked)localStorage.setItem('jemputan_token',t);},clearTok=()=>{sessionStorage.removeItem('jemputan_token');localStorage.removeItem('jemputan_token');};const busy=async(b,t,fn)=>{const o=b.textContent;b.disabled=true;b.textContent=t;try{return await fn();}finally{b.disabled=false;b.textContent=o;}};
+ const K=['groomName','brideName','eventDate','eventTime','venueName','venueAddress','mapsUrl','title','slug','openingText','welcomeText','invitationText','musicUrl','mapsEmbed','coverTitle','coverTagline','bismillah','coverButtonText','heroImage','shareImageUrl','shareVersion'],C=['whatsappFloralFrame'],B=['showHero','showCountdown','showWelcome','showDetails','showMap','showRsvp','showGallery','showWishes','showFooter','musicOff'];let pend=0;const bar=on=>{pend+=on?1:-1;$('bar').className=pend>0?'on':'end';};const store=t=>{sessionStorage.setItem('jemputan_token',t);if($('remember')&&$('remember').checked)localStorage.setItem('jemputan_token',t);},clearTok=()=>{sessionStorage.removeItem('jemputan_token');localStorage.removeItem('jemputan_token');};const busy=async(b,t,fn)=>{const o=b.textContent;b.disabled=true;b.textContent=t;try{return await fn();}finally{b.disabled=false;b.textContent=o;}};
  const publicBase=()=>String(cfg.PUBLIC_BASE_URL||new URL('./',location.href).href).replace(/\?.*$/,'').replace(/\/?$/,'/');
  const shareUrl=(s,v)=>publicBase()+'s/'+encodeURIComponent(s) +'/?v='+encodeURIComponent(v||Date.now());
  const call=async(action,data={})=>{bar(1);try{return await call0(action,data);}finally{bar(0);}};const call0=async(action,data={})=>{if(!cfg.API_URL||cfg.API_URL.includes('PASTE_'))throw new Error('Masukkan Apps Script Web App URL dalam saas-config.js dahulu.');let r;try{r=await fetch(cfg.API_URL,{method:'POST',body:JSON.stringify({action,token,...data}),signal:AbortSignal.timeout(action==='uploadImage'?90000:30000)});}catch(e){throw new Error('Tidak dapat menghubungi Google Apps Script. Semak URL API, deployment dan sambungan internet.');}let j;try{j=await r.json();}catch(e){throw new Error('Respons API bukan JSON. Deploy semula Apps Script sebagai Web App dan pilih New version.');}if(!j.ok)throw new Error(j.error||'Permintaan gagal.');return j;};
@@ -22,7 +22,7 @@
  $('closeModal').onclick=()=>$('createModal').classList.add('hidden');
  $('createForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);try{const r=await call('createWedding',{title:f.get('title'),groomName:f.get('groomName'),brideName:f.get('brideName'),slug:f.get('slug'),ownerEmail:f.get('ownerEmail'),ownerPassword:f.get('ownerPassword')});$('createModal').classList.add('hidden');e.target.reset();await refresh();toast('Website jemputan berjaya dicipta');await openEditor(r.wedding.id);}catch(err){$('createError').textContent=err.message;}});
  async function openEditor(id){try{const r=await call('getWedding',{weddingId:id});current=r.wedding;content=r.wedding.content;fillForm(content);$('editorTitle').textContent=content.title||'Edit jemputan';$('editorSlug').textContent='Slug jemputan: '+content.slug;nav('editor');setPreviewStage('cover');updatePreview();}catch(e){toast(e.message);}}
- function fillForm(c){const f=$('editorForm');[...K].forEach(k=>{if(f.elements[k])f.elements[k].value=c[k]||'';});updateCoupleNameSamples();f.elements.gallery.value=(c.gallery||[]).join('\n');renderUploadPreviews(c);B.forEach(k=>f.elements[k].checked=k==='musicOff'?!!c[k]:c[k]!==false);const design=c.design||'classic';f.querySelectorAll('input[name=design]').forEach(x=>x.checked=x.value===design);['forest','sage','cream','gold'].forEach(k=>f.elements[k].value=(c.theme||{})[k]||({forest:'#294637',sage:'#71866c',cream:'#f7f3e9',gold:'#b99b60'}[k]));const isBlueSerenity=design==='customFloral';
+ function fillForm(c){const f=$('editorForm');[...K].forEach(k=>{if(f.elements[k])f.elements[k].value=c[k]||'';});updateCoupleNameSamples();f.elements.gallery.value=(c.gallery||[]).join('\n');renderUploadPreviews(c);B.forEach(k=>f.elements[k].checked=k==='musicOff'?!!c[k]:c[k]!==false);C.forEach(k=>{if(f.elements[k])f.elements[k].checked=c[k]!==false;});const design=c.design||'classic';f.querySelectorAll('input[name=design]').forEach(x=>x.checked=x.value===design);['forest','sage','cream','gold'].forEach(k=>f.elements[k].value=(c.theme||{})[k]||({forest:'#294637',sage:'#71866c',cream:'#f7f3e9',gold:'#b99b60'}[k]));const isBlueSerenity=design==='customFloral';
  ['customBg','customAccent','customText'].forEach(k=>{if(f.elements[k]){const defaults={customBg:'#EAF3FA',customAccent:'#5E83A5',customText:'#294B68'};const oldPink={customBg:'#fff8f5',customAccent:'#bd7f8b',customText:'#49343b'};const saved=(c.theme||{})[k];f.elements[k].value=(isBlueSerenity&&(!saved||saved.toLowerCase()===oldPink[k].toLowerCase()))?defaults[k]:(saved||defaults[k]);}});}
 
  function driveImageFallback(img){
@@ -88,7 +88,7 @@
   const a=first(f.elements.groomName?.value),b=first(f.elements.brideName?.value);
   document.querySelectorAll('[data-couple-initials]').forEach(el=>{const separator=el.textContent.includes('+')?'+':el.textContent.includes('/')?'/':'&';el.textContent=a+' '+separator+' '+b;});
  }
- function readForm(){const f=$('editorForm'),o={};[...K].forEach(k=>o[k]=f.elements[k].value.trim());o.gallery=f.elements.gallery.value.split('\n').map(x=>x.trim()).filter(Boolean);B.forEach(k=>o[k]=f.elements[k].checked);o.design=f.elements.design.value||'classic';o.theme={};['forest','sage','cream','gold','customBg','customAccent','customText'].forEach(k=>{if(f.elements[k])o.theme[k]=f.elements[k].value;});return o;}
+ function readForm(){const f=$('editorForm'),o={};[...K].forEach(k=>o[k]=f.elements[k].value.trim());o.gallery=f.elements.gallery.value.split('\n').map(x=>x.trim()).filter(Boolean);B.forEach(k=>o[k]=f.elements[k].checked);C.forEach(k=>{if(f.elements[k])o[k]=f.elements[k].checked;});o.design=f.elements.design.value||'classic';o.theme={};['forest','sage','cream','gold','customBg','customAccent','customText'].forEach(k=>{if(f.elements[k])o.theme[k]=f.elements[k].value;});return o;}
  $('editorForm').addEventListener('input',e=>{if(e.target.name==='groomName'||e.target.name==='brideName')updateCoupleNameSamples();updatePreview();});
  let pvT,pvStage='cover',pvRenderSeq=0;
  const stageLabels={cover:'Pratonton halaman pembukaan',invite:'Pratonton selepas Buka Jemputan',whatsapp:'Pratonton gambar WhatsApp'};
@@ -131,6 +131,16 @@
  $('copyLink').onclick=()=>{const i=$('linkInput');(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(()=>{i.select();document.execCommand('copy');}).then(()=>toast('Pautan disalin'));};
  async function saveDraft(){if(!current)throw new Error('Select a wedding first.');const c=readForm();const r=await call('saveDraft',{weddingId:current.id,content:c});content=r.content;current.slug=c.slug;$('editorSlug').textContent='Slug jemputan: '+c.slug;await refresh();return c;}
  $('saveBtn').onclick=e=>busy(e.currentTarget,'Menyimpan…',async()=>{try{await saveDraft();toast('Draf berjaya disimpan');}catch(x){toast(x.message);}});
+ let whatsappFloralFramePromise=null;
+ function loadWhatsAppFloralFrame(){
+  if(!whatsappFloralFramePromise){
+   whatsappFloralFramePromise=new Promise(resolve=>{
+    const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>{console.warn('Aset bingkai bunga WhatsApp tidak dapat dimuat.');resolve(null);};
+    img.src='assets/whatsapp-floral-frame.png?v=414';
+   });
+  }
+  return whatsappFloralFramePromise;
+ }
  async function makeWhatsAppPreview(c,output='blob'){
   if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   const W=1200,H=630,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const g=canvas.getContext('2d');
@@ -160,6 +170,11 @@
   const details=[formatEventDate(c.eventDate),c.venueName||''];const detail=details.filter(Boolean).join('  ·  ');
   g.fillStyle=palette.ink;g.font='500 17px "DM Sans",Arial,sans-serif';drawFit(g,detail,center,526,930,16,'500 18px "DM Sans",Arial,sans-serif',palette.ink);
   g.fillStyle=palette.gold;g.fillRect(center-55,548,110,2);
+  // Optional watercolor floral frame overlay; all invitation text remains live data.
+  if(c.whatsappFloralFrame!==false){
+   const floralFrame=await loadWhatsAppFloralFrame();
+   if(floralFrame){g.save();g.globalAlpha=1;g.drawImage(floralFrame,0,0,W,H);g.restore();}
+  }
   if(output==='dataURL')return canvas.toDataURL('image/png');
   return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Gagal menghasilkan gambar preview WhatsApp.')),'image/png'));
  }
