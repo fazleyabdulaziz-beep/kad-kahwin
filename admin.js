@@ -121,7 +121,7 @@
    $('waPreviewTitle').textContent=names+' | Jemputan Walimatulurus';
    $('waPreviewDesc').textContent=[c.coverTagline,formatEventDate(c.eventDate),c.venueName,c.venueAddress].filter(Boolean).join(' · ')||'Jemputan digital untuk meraikan hari bahagia.';
    let host='Pautan jemputan';try{host=new URL(shareUrl(c.slug||current?.slug||'',c.shareVersion||'')).host;}catch(e){}$('waPreviewDomain').textContent=host;
-   if(status){status.classList.toggle('error',!!window.__waPreviewFallbackUsed);status.textContent=window.__waPreviewFallbackUsed?'Pratonton dipaparkan menggunakan latar sandaran. Semak fail latar V4.19 di GitHub Pages.':'Pratonton WhatsApp berjaya dijana dengan bingkai bunga yang sejajar pada bingkai emas.';}
+   if(status){status.classList.remove('error');status.textContent='Pratonton menggunakan artwork latar yang sama dengan halaman Buka Jemputan, bersama bingkai bunga dan garisan emas.';}
   }catch(e){
    console.warn('WhatsApp preview:',e);
    if(seq!==pvRenderSeq)return;
@@ -156,16 +156,18 @@
    const timer=setTimeout(()=>finish(new Error(label+' mengambil masa terlalu lama untuk dimuatkan.')),7000);
    function finish(err){if(finished)return;finished=true;clearTimeout(timer);if(err)reject(err);else resolve(img);}
    img.onload=()=>{if((expectedW&&img.naturalWidth!==expectedW)||(expectedH&&img.naturalHeight!==expectedH))finish(new Error('Saiz aset '+label+' tidak sah.'));else finish();};
-   img.onerror=()=>finish(new Error(label+' tidak dapat dimuatkan. Pastikan fail aset V4.19 dimuat naik ke repository GitHub Pages dan deployment telah selesai.'));
-   img.src=new URL(path+'?v=419',document.baseURI).href;
+   img.onerror=()=>finish(new Error(label+' tidak dapat dimuatkan. Pastikan aset V4.20 dimuat naik ke GitHub Pages dan deployment selesai.'));
+   img.src=new URL(path+'?v=420',document.baseURI).href;
   });
  }
  function loadBlueCoverShareArt(){
-  if(!blueCoverShareArtPromise)blueCoverShareArtPromise=loadImageAsset('assets/blue-serenity-share-bg-v419.jpg','Latar biru lembut WhatsApp',1200,630).catch(e=>{blueCoverShareArtPromise=null;throw e;});
+  // Load the exact artwork used by the opening cover. WhatsApp needs a landscape crop,
+  // so makeWhatsAppPreview crops the center area without switching to a different background.
+  if(!blueCoverShareArtPromise)blueCoverShareArtPromise=loadImageAsset('assets/blue-serenity-cover-v420.jpg','Latar cover Buka Jemputan',1080,1920).catch(e=>{blueCoverShareArtPromise=null;throw e;});
   return blueCoverShareArtPromise;
  }
  function loadWhatsAppFloralFrame(){
-  if(!whatsappFloralFramePromise)whatsappFloralFramePromise=loadImageAsset('assets/whatsapp-floral-frame-v419.png','Bingkai bunga WhatsApp',1200,630).catch(e=>{whatsappFloralFramePromise=null;throw e;});
+  if(!whatsappFloralFramePromise)whatsappFloralFramePromise=loadImageAsset('assets/whatsapp-floral-frame-v420.png','Bingkai bunga WhatsApp',1200,630).catch(e=>{whatsappFloralFramePromise=null;throw e;});
   return whatsappFloralFramePromise;
  }
  async function waitForInvitationFonts(){
@@ -178,27 +180,26 @@
   ];
   await Promise.race([Promise.allSettled(fontJobs),new Promise(resolve=>setTimeout(resolve,1600))]);
  }
- function drawBlueSerenityFallbackBackground(g,W,H){
-  // Plain fallback only; the transparent V4.19 frame is drawn separately above this.
-  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#EAF4FB');bg.addColorStop(.55,'#F9FCFE');bg.addColorStop(1,'#DDEBF5');g.fillStyle=bg;g.fillRect(0,0,W,H);
-  g.save();g.fillStyle='rgba(173,205,228,.28)';g.beginPath();g.moveTo(0,455);g.bezierCurveTo(190,405,310,470,480,430);g.bezierCurveTo(650,390,790,450,940,415);g.bezierCurveTo(1060,390,1135,420,1200,400);g.lineTo(1200,630);g.lineTo(0,630);g.closePath();g.fill();
-  g.fillStyle='rgba(209,229,243,.44)';g.beginPath();g.moveTo(0,515);g.bezierCurveTo(240,470,360,530,575,492);g.bezierCurveTo(790,460,990,520,1200,475);g.lineTo(1200,630);g.lineTo(0,630);g.closePath();g.fill();g.restore();
+ function drawCoverArtworkLandscape(g,coverArt,W,H){
+  // Reuse the same 1080x1920 artwork used on the opening page. Crop the clean
+  // central area into 1200x630; the matching transparent floral frame supplies
+  // the four-corner floral border without duplicating the cover's side borders.
+  const sw=950,sh=sw*H/W,sx=(coverArt.naturalWidth-sw)/2,sy=600;
+  g.drawImage(coverArt,sx,sy,sw,sh,0,0,W,H);
  }
  async function makeWhatsAppPreview(c,output='blob'){
   const W=1200,H=630,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const g=canvas.getContext('2d');
   if(!g)throw new Error('Pelayar tidak dapat menyediakan kanvas untuk preview WhatsApp.');
   await waitForInvitationFonts();
-  let coverArt=null,floralFrame=null,usedFallback=false;
-  try{coverArt=await loadBlueCoverShareArt();}catch(err){console.warn('Blue Serenity background fallback:',err);usedFallback=true;}
-  try{floralFrame=await loadWhatsAppFloralFrame();}catch(err){throw new Error('Bingkai bunga WhatsApp tidak dapat dimuatkan. Pastikan assets/whatsapp-floral-frame-v419.png telah dimuat naik ke GitHub Pages. '+(err.message||''));}
-  if(coverArt)g.drawImage(coverArt,0,0,W,H);else drawBlueSerenityFallbackBackground(g,W,H);
+  // Do not silently use a different background: the WhatsApp preview must match Buka Jemputan.
+  let coverArt,floralFrame;
+  try{coverArt=await loadBlueCoverShareArt();}catch(err){throw new Error('Background WhatsApp yang sama dengan halaman Buka Jemputan gagal dimuatkan. Pastikan assets/blue-serenity-cover-v420.jpg telah dimuat naik dan GitHub Pages selesai deploy. '+(err.message||''));}
+  try{floralFrame=await loadWhatsAppFloralFrame();}catch(err){throw new Error('Bingkai bunga WhatsApp tidak dapat dimuatkan. Pastikan assets/whatsapp-floral-frame-v420.png telah dimuat naik. '+(err.message||''));}
+  drawCoverArtworkLandscape(g,coverArt,W,H);
   drawBlueSerenityWhatsAppCover(g,c,W,H);
-  // Draw the floral ornament last so its rectangular gold frame stays crisp and aligned.
-  // The transparent middle keeps every name and label editable/dynamic.
+  // Floral frame stays on top. It is aligned to the edges of the landscape share canvas.
   g.drawImage(floralFrame,0,0,W,H);
-  window.__waPreviewFallbackUsed=usedFallback;
-  // WhatsApp link previews are more reliable with a lightweight JPEG.
-  // Keep the image at 1200x630 and below 560 KB (under WhatsApp's 600 KB ceiling).
+  window.__waPreviewFallbackUsed=false;
   if(output==='dataURL')return canvas.toDataURL('image/jpeg',0.86);
   const jpegBlob=async quality=>await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Gagal menghasilkan gambar preview WhatsApp.')),'image/jpeg',quality));
   let blob=await jpegBlob(0.88);
@@ -218,22 +219,22 @@
   g.textAlign='center';g.textBaseline='alphabetic';g.shadowColor='transparent';
   // Same Amiri treatment and cool-blue ink as the Buka Jemputan cover.
   g.direction='rtl';g.fillStyle='#355B78';g.font='400 29px Amiri,serif';
-  drawCanvasFit(g,bismillah,center,91,820,29,21,'400','Amiri,serif','#355B78');
+  drawCanvasFit(g,bismillah,center,105,790,28,20,'400','Amiri,serif','#355B78');
   g.direction='ltr';
   g.fillStyle=blue;
-  drawCanvasSpaced(g,heading,center,181,940,18,12,'600','"DM Sans",Arial,sans-serif',blue,2.9);
+  drawCanvasSpaced(g,heading,center,184,930,17,12,'600','"DM Sans",Arial,sans-serif',blue,2.5);
   // Couple names use exactly the same Cormorant Garamond weight as the opening cover.
-  drawCanvasFit(g,groom,center,286,1000,76,48,'500','"Cormorant Garamond",Georgia,serif',ink);
-  g.fillStyle=gold;g.font='italic 43px "Playfair Display","Cormorant Garamond",Georgia,serif';g.fillText('&',center,338);
-  drawCanvasFit(g,bride,center,421,1000,76,48,'500','"Cormorant Garamond",Georgia,serif',ink);
-  drawCanvasSpaced(g,tagline,center,476,970,16,11,'600','"DM Sans",Arial,sans-serif',blue,1.75);
+  drawCanvasFit(g,groom,center,278,940,68,42,'500','"Cormorant Garamond",Georgia,serif',ink);
+  g.fillStyle=gold;g.font='italic 40px "Playfair Display","Cormorant Garamond",Georgia,serif';g.fillText('&',center,326);
+  drawCanvasFit(g,bride,center,400,940,68,42,'500','"Cormorant Garamond",Georgia,serif',ink);
+  drawCanvasSpaced(g,tagline,center,458,900,14,10,'600','"DM Sans",Arial,sans-serif',blue,1.5);
   // Static button motif mirrors the website cover button; the WhatsApp image itself is not interactive.
-  const buttonW=290,buttonH=52,bx=(W-buttonW)/2,by=526;
+  const buttonW=260,buttonH=44,bx=(W-buttonW)/2,by=480;
   g.save();g.shadowColor='rgba(40,75,105,.22)';g.shadowBlur=16;g.shadowOffsetY=5;
   const grad=g.createLinearGradient(bx,by,bx+buttonW,by+buttonH);grad.addColorStop(0,'#6F94B4');grad.addColorStop(.62,'#456E91');grad.addColorStop(1,'#345977');
   roundRect(g,bx,by,buttonW,buttonH,26);g.fillStyle=grad;g.fill();g.lineWidth=1.5;g.strokeStyle='rgba(193,166,113,.98)';g.stroke();g.restore();
   g.fillStyle='#F9FCFF';g.font='700 14px "DM Sans",Arial,sans-serif';g.letterSpacing='2px';g.textAlign='center';g.textBaseline='middle';
-  drawCanvasSpaced(g,button,center,by+buttonH/2,buttonW-34,14,10,'700','"DM Sans",Arial,sans-serif','#F9FCFF',1.8);
+  drawCanvasSpaced(g,button,center,by+buttonH/2,buttonW-34,13,10,'700','"DM Sans",Arial,sans-serif','#F9FCFF',1.7);
   g.textBaseline='alphabetic';g.letterSpacing='0px';
  }
  function drawCanvasFit(ctx,text,x,y,maxWidth,baseSize,minSize,weight,family,color){

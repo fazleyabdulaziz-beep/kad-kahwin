@@ -1,31 +1,34 @@
-# Jemputan V4.19 — Bingkai Bunga WhatsApp Dikemaskan
+# Jemputan V4.20 — WhatsApp guna background cover yang sama
 
-## Apa yang berubah
-- Preview WhatsApp menggunakan latar biru lembut yang sepadan dengan Blue Serenity.
-- Bingkai bunga telus baharu dipaparkan di atas imej, sejajar tepat pada kanvas 1200 × 630.
-- Bunga diletakkan pada empat penjuru dan dedaun mengikut garisan bingkai emas; ruang tengah kekal lapang.
-- Nama pengantin, Bismillah, tajuk, tagline dan butang masih dilukis daripada data Dashboard pada setiap perubahan. Tiada nama dibakar ke dalam aset latar.
-- Bingkai bunga diwajibkan dimuatkan. Jika aset tiada, Dashboard memaparkan ralat yang jelas dan tidak menerbitkan imej tanpa bingkai secara senyap.
-- Cache key aset dan skrip frontend dinaikkan kepada V4.19.
-- Fail latar share V4.18 yang lama dibuang kerana tidak digunakan lagi.
+## Perubahan utama
+- Gambar WhatsApp kini menggunakan fail artwork cover sebenar yang sama seperti halaman **Buka Jemputan** (`blue-serenity-cover-v420.jpg`).
+- Untuk nisbah WhatsApp 1200×630, sistem memotong kawasan tengah artwork portrait yang sama; ia tidak lagi menggunakan background share yang berbeza.
+- Bingkai bunga lutsinar dan garisan emas dikekalkan di atas crop tersebut.
+- Nama pengantin, Bismillah, tajuk, tagline dan butang dilukis secara dinamik daripada data Dashboard. Tiada nama dibakar ke dalam fail artwork.
+- Butang pada preview dialihkan ke atas supaya tidak bertindih dengan hiasan dedaun pada garisan bawah bingkai.
+- Cache key dinaikkan ke V4.20 untuk cover, preview dan skrip.
+- Background share lama `blue-serenity-share-bg-v419.jpg` dibuang.
 
-## Cara pasang
-1. Extract ZIP dan salin semua kandungan folder ini ke root repository GitHub Pages pada branch yang sama seperti sebelum ini.
-2. Pastikan fail berikut ikut dimuat naik:
-   - `assets/blue-serenity-share-bg-v419.jpg`
-   - `assets/whatsapp-floral-frame-v419.png`
-3. Tunggu GitHub Pages selesai deploy.
-4. Buka Dashboard dengan hard refresh (`Ctrl + F5`).
-5. Semak tab Preview WhatsApp; status perlu menyatakan bingkai bunga berjaya dijana.
-6. Tekan Terbitkan semula. Sistem akan menghasilkan pautan versi baharu supaya WhatsApp mendapatkan imej baharu.
+## Fail aset yang digunakan
+- `assets/blue-serenity-cover-v420.jpg` — background cover dan sumber background WhatsApp.
+- `assets/whatsapp-floral-frame-v420.png` — bingkai bunga telus untuk WhatsApp.
 
-## Backend
-- Tiada perubahan Apps Script diperlukan: Code.gs V4.18 sudah menerima JPEG base64 dan menerbitkan imej serta halaman metadata melalui GitHub Contents API.
-- Kekalkan Script Properties sedia ada (`GITHUB_TOKEN`, `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_BRANCH`, `GITHUB_PAGES_BASE`).
+## Cara kemas kini
+1. Extract ZIP ke folder projek `Kad Kahwin`.
+2. Salin semua kandungan folder ke root repository GitHub Pages pada branch yang digunakan sekarang.
+3. Pastikan kedua-dua aset di atas dimuat naik dalam folder `assets`.
+4. Tunggu GitHub Pages selesai deploy.
+5. Refresh Dashboard dengan `Ctrl + F5`.
+6. Buka jemputan, semak tab Pratonton WhatsApp, kemudian tekan **Terbitkan** semula.
+7. Kongsi URL baharu yang dijana.
+
+## Backend dan keselamatan
+- Tiada perubahan Apps Script diperlukan untuk perubahan background ini.
+- Kekalkan `GITHUB_TOKEN`, `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_BRANCH` dan `GITHUB_PAGES_BASE` sedia ada dalam Script Properties.
 - Tiada Cloudflare, Worker, Wrangler atau Google Cloud.
 
 ## Semakan
-- JavaScript syntax: diperiksa dengan `node --check`.
-- HTML references: cache keys dinaikkan ke V4.19.
-- Artwork: latar 1200×630, bingkai PNG telus 1200×630.
-- Preview komposit diuji secara tempatan; ujian GitHub/WhatsApp live memerlukan deployment pengguna.
+- `admin.js`, `public.js` dan `Code.gs` disemak sintaks.
+- HTML references dan nama aset disemak.
+- Render contoh WhatsApp 1200×630 dibuat menggunakan crop daripada artwork cover yang sama dan bingkai bunga v420.
+- Ujian publish sebenar dan crawler WhatsApp memerlukan deployment ke GitHub Pages milik pengguna.
