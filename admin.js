@@ -1,7 +1,8 @@
 (()=>{
  const cfg=window.SAAS_CONFIG||{}, $=id=>document.getElementById(id);let token=sessionStorage.getItem('jemputan_token')||localStorage.getItem('jemputan_token')||'',me=null,current=null,content={};
- const K=['groomName','brideName','eventDate','eventTime','venueName','venueAddress','mapsUrl','title','slug','openingText','welcomeText','invitationText','musicUrl','mapsEmbed','coverTitle','coverTagline','bismillah','coverButtonText','heroImage','shareImageUrl','shareVersion'],B=['showMap','showRsvp','showGallery','showWishes','musicOff'];let pend=0;const bar=on=>{pend+=on?1:-1;$('bar').className=pend>0?'on':'end';};const store=t=>{sessionStorage.setItem('jemputan_token',t);if($('remember')&&$('remember').checked)localStorage.setItem('jemputan_token',t);},clearTok=()=>{sessionStorage.removeItem('jemputan_token');localStorage.removeItem('jemputan_token');};const busy=async(b,t,fn)=>{const o=b.textContent;b.disabled=true;b.textContent=t;try{return await fn();}finally{b.disabled=false;b.textContent=o;}};const pubUrl=s=>(cfg.PUBLIC_BASE_URL||new URL('./',location.href).href).replace(/\?.*$/,'').replace(/\/?$/,'/')+'invite.html?w='+encodeURIComponent(s)+'&share=v49';
- const shareUrl=(s,v)=>cfg.SHARE_BASE_URL?cfg.SHARE_BASE_URL.replace(/\/?$/,'/')+encodeURIComponent(s)+'?v='+encodeURIComponent(v||Date.now()):pubUrl(s);
+ const K=['groomName','brideName','eventDate','eventTime','venueName','venueAddress','mapsUrl','title','slug','openingText','welcomeText','invitationText','musicUrl','mapsEmbed','coverTitle','coverTagline','bismillah','coverButtonText','heroImage','shareImageUrl','shareVersion'],B=['showMap','showRsvp','showGallery','showWishes','musicOff'];let pend=0;const bar=on=>{pend+=on?1:-1;$('bar').className=pend>0?'on':'end';};const store=t=>{sessionStorage.setItem('jemputan_token',t);if($('remember')&&$('remember').checked)localStorage.setItem('jemputan_token',t);},clearTok=()=>{sessionStorage.removeItem('jemputan_token');localStorage.removeItem('jemputan_token');};const busy=async(b,t,fn)=>{const o=b.textContent;b.disabled=true;b.textContent=t;try{return await fn();}finally{b.disabled=false;b.textContent=o;}};
+ const publicBase=()=>String(cfg.PUBLIC_BASE_URL||new URL('./',location.href).href).replace(/\?.*$/,'').replace(/\/?$/,'/');
+ const shareUrl=(s,v)=>publicBase()+'s/'+encodeURIComponent(s) +'/?v='+encodeURIComponent(v||Date.now());
  const call=async(action,data={})=>{bar(1);try{return await call0(action,data);}finally{bar(0);}};const call0=async(action,data={})=>{if(!cfg.API_URL||cfg.API_URL.includes('PASTE_'))throw new Error('Masukkan Apps Script Web App URL dalam saas-config.js dahulu.');let r;try{r=await fetch(cfg.API_URL,{method:'POST',body:JSON.stringify({action,token,...data}),signal:AbortSignal.timeout(action==='uploadImage'?90000:30000)});}catch(e){throw new Error('Tidak dapat menghubungi Google Apps Script. Semak URL API, deployment dan sambungan internet.');}let j;try{j=await r.json();}catch(e){throw new Error('Respons API bukan JSON. Deploy semula Apps Script sebagai Web App dan pilih New version.');}if(!j.ok)throw new Error(j.error||'Permintaan gagal.');return j;};
  const toast=m=>{$('toast').textContent=m;$('toast').classList.remove('hidden');setTimeout(()=>$('toast').classList.add('hidden'),2800)};
  function showLogin(){ $('loginView').classList.remove('hidden');$('appView').classList.add('hidden'); }
@@ -14,7 +15,7 @@
 
  $('logoutBtn').onclick=async()=>{try{await call('logout')}catch(e){}token='';clearTok();showLogin();};
  async function refresh(){const r=await call('listWeddings');const list=r.weddings||[];$('statTotal').textContent=list.length;$('statPublished').textContent=list.filter(x=>x.status==='published').length;$('statDraft').textContent=list.filter(x=>x.status!=='published').length;renderList(list,'recentList');renderList(list,'allList');}
- function renderList(list,id){const el=$(id);if(!list.length){el.innerHTML='<div class="empty">Belum ada jemputan. Cipta jemputan pertama anda.</div>';return;}el.innerHTML=list.map(w=>`<div class="wedding-row"><div><div class="wedding-title">${esc(w.title||w.slug)}</div><div class="muted" style="font-size:11px;margin-top:4px">invite.html?w=${esc(w.slug)}</div></div><div style="display:flex;align-items:center;gap:10px"><span class="pill ${w.status==='published'?'published':''}">${esc(w.status)}</span>${w.status==='published'?`<button class="btn ghost" data-link="${esc(w.slug)}">Pautan</button>`:''}<button class="btn secondary" data-edit="${esc(w.id)}">Edit</button></div></div>`).join('');el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEditor(b.dataset.edit));el.querySelectorAll('[data-link]').forEach(b=>b.onclick=()=>showLink(b.dataset.link));}
+ function renderList(list,id){const el=$(id);if(!list.length){el.innerHTML='<div class="empty">Belum ada jemputan. Cipta jemputan pertama anda.</div>';return;}el.innerHTML=list.map(w=>`<div class="wedding-row"><div><div class="wedding-title">${esc(w.title||w.slug)}</div><div class="muted" style="font-size:11px;margin-top:4px">s/${esc(w.slug)}/</div></div><div style="display:flex;align-items:center;gap:10px"><span class="pill ${w.status==='published'?'published':''}">${esc(w.status)}</span>${w.status==='published'?`<button class="btn ghost" data-link="${esc(w.slug)}" data-link-version="${esc(w.shareVersion||'')}" data-link-url="${esc(w.sharePageUrl||'')}">Pautan</button>`:''}<button class="btn secondary" data-edit="${esc(w.id)}">Edit</button></div></div>`).join('');el.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>openEditor(b.dataset.edit));el.querySelectorAll('[data-link]').forEach(b=>b.onclick=()=>showLink(b.dataset.link,b.dataset.linkVersion,b.dataset.linkUrl));}
  function nav(view){['overview','websites','editor','settings'].forEach(v=>$(v+'View').classList.toggle('hidden',v!==view));document.querySelectorAll('.nav').forEach(n=>n.classList.toggle('active',n.dataset.view===view));}
  document.querySelectorAll('.nav').forEach(n=>n.onclick=()=>nav(n.dataset.view));
  $('newWeddingBtn').onclick=$('newWeddingBtn2').onclick=()=>{$('createModal').classList.remove('hidden');$('createError').textContent='';if(me.role!=='platform_admin'){ $('createForm').elements.ownerEmail.value=me.email;$('createForm').elements.ownerEmail.readOnly=true;$('createForm').elements.ownerPassword.closest('label');$('createForm').elements.ownerPassword.required=false;$('createForm').elements.ownerPassword.disabled=true;$('createForm').elements.ownerPassword.previousElementSibling.textContent='Owner password (managed by existing account)';}else{$('createForm').elements.ownerEmail.readOnly=false;$('createForm').elements.ownerPassword.disabled=false;$('createForm').elements.ownerPassword.required=true;}};
@@ -126,7 +127,7 @@
   }
  });
  document.querySelectorAll('.theme-toggle').forEach(b=>b.onclick=()=>{const t=document.documentElement.dataset.theme==='blue'?'green':'blue';document.documentElement.dataset.theme=t;try{localStorage.setItem('jemputan_theme',t);}catch(e){}});
- function showLink(s,v){const u=shareUrl(s,v);$('linkInput').value=u;$('openLink').href=u;$('waLink').href='https://wa.me/?text='+encodeURIComponent('Jemputan majlis kami: '+u);$('linkModal').classList.remove('hidden');if(!cfg.SHARE_BASE_URL)toast('Nota: pautan WhatsApp masih guna preview umum. Deploy Share Worker dan isi SHARE_BASE_URL untuk preview unik setiap pasangan.');}
+ function showLink(s,v,generatedUrl){const u=generatedUrl||shareUrl(s,v);$('linkInput').value=u;$('openLink').href=u;$('waLink').href='https://wa.me/?text='+encodeURIComponent('Jemputan majlis kami: '+u);$('linkModal').classList.remove('hidden');}
  $('copyLink').onclick=()=>{const i=$('linkInput');(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(()=>{i.select();document.execCommand('copy');}).then(()=>toast('Pautan disalin'));};
  async function saveDraft(){if(!current)throw new Error('Select a wedding first.');const c=readForm();const r=await call('saveDraft',{weddingId:current.id,content:c});content=r.content;current.slug=c.slug;$('editorSlug').textContent='Slug jemputan: '+c.slug;await refresh();return c;}
  $('saveBtn').onclick=e=>busy(e.currentTarget,'Menyimpan…',async()=>{try{await saveDraft();toast('Draf berjaya disimpan');}catch(x){toast(x.message);}});
@@ -166,17 +167,23 @@
  function drawFit(ctx,text,x,y,maxWidth,baseSize,font,color){let size=baseSize;ctx.font=font;while(ctx.measureText(text).width>maxWidth&&size>24){size-=2;ctx.font=font.replace(/\d+(?=px)/,String(size));}ctx.fillStyle=color;ctx.fillText(text,x,y);}
  function formatEventDate(v){if(!v)return '';const d=new Date(v+'T12:00:00');return isNaN(d)?'':d.toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'}).toUpperCase();}
 
+ async function blobToBase64(blob){
+  return await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>{const value=String(reader.result||''),comma=value.indexOf(',');if(comma<0)return reject(new Error('Gagal membaca PNG preview.'));resolve(value.slice(comma+1));};reader.onerror=()=>reject(new Error('Gagal membaca PNG preview.'));reader.readAsDataURL(blob);});
+ }
  $('publishBtn').onclick=e=>busy(e.currentTarget,'Menerbitkan…',async()=>{if(!current)return;try{
    const c=await saveDraft();
-   toast('Menjana gambar preview WhatsApp…');
+   toast('Menjana imej preview WhatsApp…');
    const previewBlob=await makeWhatsAppPreview(c);
-   const previewFile=new File([previewBlob],'jemputan-whatsapp-preview.png',{type:'image/png'});
-   const previewUrl=await uploadImage(previewFile);
-   $('editorForm').elements.shareImageUrl.value=previewUrl;
-   $('editorForm').elements.shareVersion.value=String(Date.now());
-   await saveDraft();
-   const r=await call('publish',{weddingId:current.id});
-   await refresh();showLink(r.slug,r.shareVersion||Date.now());
+   if(previewBlob.size>2*1024*1024)throw new Error('Gambar preview melebihi 2 MB. Kurangkan kandungan atau saiz teks.');
+   const previewData=await blobToBase64(previewBlob);
+   toast('Menerbitkan halaman preview ke GitHub Pages…');
+   const r=await call('publish',{weddingId:current.id,shareImage:{mimeType:'image/png',data:previewData}});
+   $('editorForm').elements.shareImageUrl.value=r.shareImageUrl||'';
+   $('editorForm').elements.shareVersion.value=r.shareVersion||'';
+   current.slug=r.slug||c.slug;
+   await refresh();
+   showLink(r.slug,r.shareVersion,r.shareUrl);
+   toast('Jemputan diterbitkan. Halaman preview WhatsApp telah dijana.');
   }catch(x){toast('Penerbitan tidak berjaya: '+x.message);}});
  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==t.dataset.tab));});
  function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}

@@ -110,7 +110,10 @@ function createWedding_(user,d){
 }
 function listWeddings_(user){
   const rows=sheet_(T.WEDDINGS).getDataRange().getValues().slice(1);
-  return {ok:true,weddings:rows.filter(r=>user.role==='platform_admin'||r[2]===user.user_id).map(r=>({id:r[0],slug:r[1],title:r[3],status:r[6],updatedAt:r[8]}))};
+  return {ok:true,weddings:rows.filter(r=>user.role==='platform_admin'||r[2]===user.user_id).map(r=>{
+    let published={};try{published=JSON.parse(r[5]||'{}');}catch(e){}
+    return {id:r[0],slug:r[1],title:r[3],status:r[6],updatedAt:r[8],shareVersion:published.shareVersion||'',sharePageUrl:published.sharePageUrl||''};
+  })};
 }
 function getWedding_(user,d){const row=findWedding_(d.weddingId);assertAccess_(user,row);return {ok:true,wedding:{id:row.wedding_id,slug:row.slug,title:row.title,status:row.status,content:JSON.parse(row.draft_json||'{}')}};}
 function saveDraft_(user,d){
@@ -123,11 +126,128 @@ function saveDraft_(user,d){
 }
 function publish_(user,d){
   const row=findWedding_(d.weddingId); assertAccess_(user,row);
-  const sh=sheet_(T.WEDDINGS); const draft=JSON.parse(sh.getRange(row.row,5).getValue()||'{}');
-  if(!draft.shareVersion)draft.shareVersion=String(Date.now());
+  const sh=sheet_(T.WEDDINGS),draft=JSON.parse(sh.getRange(row.row,5).getValue()||'{}');
+  const version=String(Date.now());
+  // Generate the share image and static Open Graph page in the existing GitHub Pages repo.
+  // GitHub credentials stay in Apps Script Script Properties; never expose them to the browser.
+  const share=publishGitHubSharePage_(draft,version,d.shareImage||{});
+  draft.shareVersion=version;
+  draft.shareImageUrl=share.imageUrl;
+  draft.sharePageUrl=share.shareUrl;
   sh.getRange(row.row,5).setValue(JSON.stringify(draft));
-  sh.getRange(row.row,6).setValue(JSON.stringify(draft)); sh.getRange(row.row,7).setValue('published'); sh.getRange(row.row,9).setValue(new Date());
-  return {ok:true,slug:row.slug,shareVersion:draft.shareVersion,shareImageUrl:draft.shareImageUrl||''};
+  sh.getRange(row.row,6).setValue(JSON.stringify(draft));
+  sh.getRange(row.row,7).setValue('published');
+  sh.getRange(row.row,9).setValue(new Date());
+  return {ok:true,slug:row.slug,shareVersion:version,shareImageUrl:share.imageUrl,shareUrl:share.shareUrl,pagePath:share.pagePath};
+}
+
+/**
+ * Initialize non-secret defaults from this project's existing GitHub Pages URL.
+ * Run once from the Apps Script editor after deploying this backend version.
+ * Add GITHUB_TOKEN manually under Project Settings > Script properties.
+ */
+function setupGitHubPreviewDefaults(){
+  const props=PropertiesService.getScriptProperties();
+  const defaults={
+    GITHUB_OWNER:'fazleyabdulaziz-beep',
+    GITHUB_REPO:'kad-kahwin',
+    GITHUB_BRANCH:'main',
+    GITHUB_PAGES_BASE:'https://fazleyabdulaziz-beep.github.io/kad-kahwin/'
+  };
+  Object.keys(defaults).forEach(k=>{if(!props.getProperty(k))props.setProperty(k,defaults[k]);});
+  return 'Defaults GitHub Pages telah disediakan. Tambah GITHUB_TOKEN dalam Script Properties, kemudian jalankan testGitHubPreviewConnection().';
+}
+
+/** Verify the repo and token can read the selected repository. */
+function testGitHubPreviewConnection(){
+  const cfg=githubConfig_();
+  const url='https://api.github.com/repos/'+encodeURIComponent(cfg.owner)+'/'+encodeURIComponent(cfg.repo);
+  const res=UrlFetchApp.fetch(url,{method:'get',headers:githubHeaders_(cfg),muteHttpExceptions:true});
+  const status=res.getResponseCode();
+  if(status!==200){
+    let msg='GitHub API returned HTTP '+status+'.';
+    try{msg+=' '+(JSON.parse(res.getContentText()).message||'');}catch(e){}
+    throw new Error(msg+' Semak owner, repo, token dan akses repository.');
+  }
+  const repo=JSON.parse(res.getContentText());
+  const branchNote=repo.default_branch&&repo.default_branch!==cfg.branch?' Default branch repository ialah '+repo.default_branch+'; pastikan GITHUB_BRANCH menunjuk branch yang digunakan oleh GitHub Pages.':'';
+  return 'GitHub berjaya dihubungi: '+repo.full_name+'. Branch sasaran: '+cfg.branch+'.'+branchNote+' Pastikan token mempunyai Contents: Read and write.';
+}
+
+function githubConfig_(){
+  const p=PropertiesService.getScriptProperties();
+  const cfg={
+    token:String(p.getProperty('GITHUB_TOKEN')||'').trim(),
+    owner:String(p.getProperty('GITHUB_OWNER')||'').trim(),
+    repo:String(p.getProperty('GITHUB_REPO')||'').trim(),
+    branch:String(p.getProperty('GITHUB_BRANCH')||'main').trim(),
+    pagesBase:String(p.getProperty('GITHUB_PAGES_BASE')||'').trim()
+  };
+  if(!cfg.token)throw new Error('Konfigurasi GitHub belum lengkap: tambah GITHUB_TOKEN dalam Apps Script → Project Settings → Script properties.');
+  if(!cfg.owner||!cfg.repo||!cfg.pagesBase)throw new Error('Tetapan GITHUB_OWNER, GITHUB_REPO atau GITHUB_PAGES_BASE belum lengkap. Jalankan setupGitHubPreviewDefaults() atau isi Script Properties.');
+  if(!/^https:\/\//i.test(cfg.pagesBase))throw new Error('GITHUB_PAGES_BASE mesti URL HTTPS GitHub Pages yang sah.');
+  cfg.pagesBase=cfg.pagesBase.replace(/\/+$/,'')+'/';
+  return cfg;
+}
+function githubHeaders_(cfg){return {Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28','User-Agent':'Jemputan-Google-Apps-Script'};}
+function githubPath_(path){return String(path).split('/').map(encodeURIComponent).join('/');}
+function githubPutBase64File_(cfg,path,base64,message){
+  const api='https://api.github.com/repos/'+encodeURIComponent(cfg.owner)+'/'+encodeURIComponent(cfg.repo)+'/contents/'+githubPath_(path);
+  const headers=githubHeaders_(cfg);
+  const get=UrlFetchApp.fetch(api+'?ref='+encodeURIComponent(cfg.branch),{method:'get',headers:headers,muteHttpExceptions:true});
+  const getStatus=get.getResponseCode();
+  let sha='';
+  if(getStatus===200){try{sha=JSON.parse(get.getContentText()).sha||'';}catch(e){throw new Error('GitHub tidak memulangkan maklumat fail sedia ada untuk '+path+'.');}}
+  else if(getStatus!==404){let msg='HTTP '+getStatus;try{msg=JSON.parse(get.getContentText()).message||msg;}catch(e){}throw new Error('Gagal menyemak fail GitHub '+path+': '+msg);}
+  const payload={message:message,content:base64,branch:cfg.branch};
+  if(sha)payload.sha=sha;
+  const put=UrlFetchApp.fetch(api,{method:'put',contentType:'application/json',headers:headers,payload:JSON.stringify(payload),muteHttpExceptions:true});
+  const status=put.getResponseCode();
+  if(status!==200&&status!==201){let msg='HTTP '+status;try{msg=JSON.parse(put.getContentText()).message||msg;}catch(e){}throw new Error('GitHub gagal menyimpan '+path+': '+msg);}
+  return JSON.parse(put.getContentText());
+}
+function escapeHtml_(v){return String(v==null?'':v).replace(/[&<>\"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','\"':'&quot;',"'":'&#39;'}[c]));}
+function buildGitHubSharePageHtml_(w,shareUrl,imageUrl,redirectUrl){
+  const groom=String(w.groomName||'').trim(),bride=String(w.brideName||'').trim();
+  const couple=[groom,bride].filter(Boolean).join(' & ')||String(w.title||'Jemputan Digital Walimatulurus');
+  const title=couple+' | '+String(w.coverTitle||'Jemputan Walimatulurus').replace(/\s+/g,' ').trim();
+  const description=[w.coverTagline,w.eventDate,w.eventTime,w.venueName,w.venueAddress].filter(Boolean).join(' · ').slice(0,280)||'Jemputan digital untuk meraikan hari bahagia.';
+  const t=escapeHtml_(title),desc=escapeHtml_(description),img=escapeHtml_(imageUrl),url=escapeHtml_(shareUrl),target=escapeHtml_(redirectUrl);
+  return '<!doctype html>\n<html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'+
+    '<title>'+t+'</title><meta name="description" content="'+desc+'">'+
+    '<link rel="canonical" href="'+url+'">'+
+    '<meta property="og:type" content="website"><meta property="og:site_name" content="Jemputan">'+
+    '<meta property="og:title" content="'+t+'"><meta property="og:description" content="'+desc+'">'+
+    '<meta property="og:url" content="'+url+'"><meta property="og:image" content="'+img+'">'+
+    '<meta property="og:image:secure_url" content="'+img+'"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="'+t+'">'+
+    '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'+
+    '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+t+'">'+
+    '<meta name="twitter:description" content="'+desc+'"><meta name="twitter:image" content="'+img+'">'+
+    '<meta name="robots" content="index,follow"></head><body style="font-family:Arial,sans-serif;text-align:center;padding:48px 20px;color:#294b68">'+
+    '<h1>'+t+'</h1><p>'+desc+'</p><p>Membuka jemputan…</p><p><a href="'+target+'">Tekan di sini jika jemputan tidak dibuka secara automatik</a></p>'+    '<script>setTimeout(function(){window.location.replace('+JSON.stringify(redirectUrl)+');},650);</script></body></html>';
+}
+function publishGitHubSharePage_(w,version,image){
+  const cfg=githubConfig_(),slug=slugify_(w.slug||'wedding');
+  const mime=String(image.mimeType||'image/png');
+  if(mime!=='image/png')throw new Error('Gambar preview WhatsApp mesti PNG.');
+  const imageBase64=String(image.data||'').replace(/^data:image\/png;base64,/i,'').replace(/\s/g,'');
+  if(!imageBase64)throw new Error('Data gambar preview tiada. Cuba tekan Terbitkan semula.');
+  let bytes;
+  try{bytes=Utilities.base64Decode(imageBase64);}catch(e){throw new Error('Data gambar preview tidak sah.');}
+  if(bytes.length>2*1024*1024)throw new Error('Gambar preview melebihi 2 MB. Cuba kurangkan saiz preview.');
+  const safeVersion=String(version||Date.now()).replace(/[^0-9a-zA-Z-]/g,'');
+  // Reuse one image per slug to avoid filling the repository with a new PNG on every publish.
+  // The version query string busts social-crawler/image caches.
+  const imagePath='assets/share-previews/'+slug+'.png';
+  const imageUrl=cfg.pagesBase+imagePath+'?v='+encodeURIComponent(safeVersion);
+  const shareUrl=cfg.pagesBase+'s/'+encodeURIComponent(slug)+'/?v='+encodeURIComponent(safeVersion);
+  const redirectUrl=cfg.pagesBase+'invite.html?w='+encodeURIComponent(slug);
+  githubPutBase64File_(cfg,imagePath,imageBase64,'Jemputan: update WhatsApp preview '+slug);
+  const html=buildGitHubSharePageHtml_(w,shareUrl,imageUrl,redirectUrl);
+  const htmlBase64=Utilities.base64Encode(Utilities.newBlob(html,'text/html','index.html').getBytes());
+  const pagePath='s/'+slug+'/index.html';
+  githubPutBase64File_(cfg,pagePath,htmlBase64,'Jemputan: publish WhatsApp share page '+slug);
+  return {shareUrl:shareUrl,imageUrl:imageUrl,pagePath:pagePath};
 }
 function publicWedding_(slug){
   const row=findWeddingBySlug_(slug); if(!row||row.status!=='published'||!row.published_json) throw new Error('Jemputan tidak dijumpai atau belum diterbitkan.');
