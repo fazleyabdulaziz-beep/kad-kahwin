@@ -1,6 +1,6 @@
 (()=>{
  const cfg=window.SAAS_CONFIG||{}, $=id=>document.getElementById(id);let token=sessionStorage.getItem('jemputan_token')||localStorage.getItem('jemputan_token')||'',me=null,current=null,content={};
- const K=['groomName','brideName','eventDate','eventTime','venueName','venueAddress','mapsUrl','title','slug','openingText','welcomeText','invitationText','musicUrl','mapsEmbed','coverTitle','coverTagline','bismillah','coverButtonText','heroImage','shareImageUrl','shareVersion'],B=['showMap','showRsvp','showGallery','showWishes','musicOff'];let pend=0;const bar=on=>{pend+=on?1:-1;$('bar').className=pend>0?'on':'end';};const store=t=>{sessionStorage.setItem('jemputan_token',t);if($('remember')&&$('remember').checked)localStorage.setItem('jemputan_token',t);},clearTok=()=>{sessionStorage.removeItem('jemputan_token');localStorage.removeItem('jemputan_token');};const busy=async(b,t,fn)=>{const o=b.textContent;b.disabled=true;b.textContent=t;try{return await fn();}finally{b.disabled=false;b.textContent=o;}};
+ const K=['groomName','brideName','eventDate','eventTime','venueName','venueAddress','mapsUrl','title','slug','openingText','welcomeText','invitationText','musicUrl','mapsEmbed','coverTitle','coverTagline','bismillah','coverButtonText','heroImage','shareImageUrl','shareVersion'],B=['showHero','showCountdown','showWelcome','showDetails','showMap','showRsvp','showGallery','showWishes','showFooter','musicOff'];let pend=0;const bar=on=>{pend+=on?1:-1;$('bar').className=pend>0?'on':'end';};const store=t=>{sessionStorage.setItem('jemputan_token',t);if($('remember')&&$('remember').checked)localStorage.setItem('jemputan_token',t);},clearTok=()=>{sessionStorage.removeItem('jemputan_token');localStorage.removeItem('jemputan_token');};const busy=async(b,t,fn)=>{const o=b.textContent;b.disabled=true;b.textContent=t;try{return await fn();}finally{b.disabled=false;b.textContent=o;}};
  const publicBase=()=>String(cfg.PUBLIC_BASE_URL||new URL('./',location.href).href).replace(/\?.*$/,'').replace(/\/?$/,'/');
  const shareUrl=(s,v)=>publicBase()+'s/'+encodeURIComponent(s) +'/?v='+encodeURIComponent(v||Date.now());
  const call=async(action,data={})=>{bar(1);try{return await call0(action,data);}finally{bar(0);}};const call0=async(action,data={})=>{if(!cfg.API_URL||cfg.API_URL.includes('PASTE_'))throw new Error('Masukkan Apps Script Web App URL dalam saas-config.js dahulu.');let r;try{r=await fetch(cfg.API_URL,{method:'POST',body:JSON.stringify({action,token,...data}),signal:AbortSignal.timeout(action==='uploadImage'?90000:30000)});}catch(e){throw new Error('Tidak dapat menghubungi Google Apps Script. Semak URL API, deployment dan sambungan internet.');}let j;try{j=await r.json();}catch(e){throw new Error('Respons API bukan JSON. Deploy semula Apps Script sebagai Web App dan pilih New version.');}if(!j.ok)throw new Error(j.error||'Permintaan gagal.');return j;};
@@ -122,9 +122,9 @@
    if(e.target.value==='customFloral'){
     const f=$('editorForm');
     f.elements.customBg.value='#EAF3FA';f.elements.customAccent.value='#5E83A5';f.elements.customText.value='#294B68';
-    updatePreview();
    }
   }
+  if(e.target.name&&e.target.name.startsWith('show'))setPreviewStage('invite');else if(e.target.type==='checkbox'||e.target.name==='design')updatePreview();
  });
  document.querySelectorAll('.theme-toggle').forEach(b=>b.onclick=()=>{const t=document.documentElement.dataset.theme==='blue'?'green':'blue';document.documentElement.dataset.theme=t;try{localStorage.setItem('jemputan_theme',t);}catch(e){}});
  function showLink(s,v,generatedUrl){const u=generatedUrl||shareUrl(s,v);$('linkInput').value=u;$('openLink').href=u;$('waLink').href='https://wa.me/?text='+encodeURIComponent('Jemputan majlis kami: '+u);$('linkModal').classList.remove('hidden');}
@@ -186,6 +186,7 @@
    toast('Jemputan diterbitkan. Halaman preview WhatsApp telah dijana.');
   }catch(x){toast('Penerbitan tidak berjaya: '+x.message);}});
  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===t));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('hidden',p.dataset.panel!==t.dataset.tab));});
+ const showAll=$('showAllSectionsBtn');if(showAll)showAll.addEventListener('click',()=>{B.filter(k=>k!=='musicOff').forEach(k=>{if($('editorForm').elements[k])$('editorForm').elements[k].checked=true;});updatePreview();toast('Semua seksyen ditetapkan untuk dipaparkan.');});
  function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
  start();
 })();

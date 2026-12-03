@@ -440,7 +440,7 @@ body.design-customFloral .hero .bismillah {
  </div>
 </section>
 <main class="site" id="site">
- <header class="hero">
+ <header class="hero" id="heroSection">
   <div class="hero-couple-art-wrap">
    <img class="hero-couple-art" src="./assets/floral-couple-integrated.png" alt="Rekaan floral pasangan pengantin dalam dua bingkai bulat">
   </div>
@@ -455,7 +455,7 @@ body.design-customFloral .hero .bismillah {
    <a href="#details" class="btn alt" style="--i:8">LIHAT BUTIRAN</a>
   </div>
  </header>
- <section class="section">
+ <section class="section" id="welcomeSection">
   <div class="inner"><div class="ornament">Dengan penuh kesyukuran</div><h2>Assalamualaikum<br>Warahmatullahi Wabarakatuh</h2><div class="divider">❧</div>
    <p id="welcomeText" style="line-height:1.9">Dengan penuh rasa kesyukuran ke hadrat Ilahi, kami menjemput anda meraikan hari bahagia kami.</p></div>
  </section>
@@ -471,13 +471,13 @@ body.design-customFloral .hero .bismillah {
   </div>
  </section>
  <section class="section" id="rsvp">
-  <div class="inner"><div class="ornament">Pengesahan kehadiran</div><h2>RSVP</h2><div class="divider">❧</div><p>Mohon sahkan kehadiran anda bagi membantu urusan majlis.</p>
+  <div class="inner"><div class="ornament">Pengesahan kehadiran</div><h2>Pengesahan Kehadiran</h2><div class="divider">❧</div><p>Mohon sahkan kehadiran anda bagi membantu urusan majlis.</p>
    <form class="panel" id="rsvpForm">
     <label for="guestName">Nama penuh</label><input id="guestName" name="name" required placeholder="Nama anda">
     <label for="attendance">Pengesahan kehadiran</label><select id="attendance" name="attendance" required><option value="">Pilih jawapan</option><option>Hadir</option><option>Tidak dapat hadir</option></select>
     <label for="guests">Jumlah tetamu (termasuk anda)</label><select id="guests" name="guests"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select>
     <label for="rsvpNote">Catatan (pilihan)</label><textarea id="rsvpNote" name="note" placeholder="Ucapan ringkas atau maklumat tambahan"></textarea>
-    <button class="btn" type="submit">HANTAR RSVP</button><p class="note" id="rsvpStatus" aria-live="polite"></p>
+    <button class="btn" type="submit">HANTAR PENGESAHAN</button><p class="note" id="rsvpStatus" aria-live="polite"></p>
    </form>
   </div>
  </section>
@@ -490,10 +490,10 @@ body.design-customFloral .hero .bismillah {
    <form class="panel" id="wishForm"><label for="wishName">Nama</label><input id="wishName" name="name" required placeholder="Nama anda"><label for="wishText">Ucapan &amp; doa</label><textarea id="wishText" name="message" required placeholder="Semoga bahagia hingga ke syurga..."></textarea><button class="btn" type="submit">KIRIM UCAPAN</button><p class="note" id="wishStatus" aria-live="polite"></p></form>
    <div id="wishes" class="panel" style="display:none;text-align:center"></div></div>
  </section>
- <footer class="footer"><div class="ornament" id="footerNames">Wedding Celebration</div><h2>Terima Kasih</h2><p id="closingText">Terima kasih atas kesudian hadir dan menitipkan doa.</p><div class="divider">❧</div><small id="footerCopyright">© Jemputan</small></footer>
+ <footer class="footer" id="footerSection"><div class="ornament" id="footerNames">Wedding Celebration</div><h2>Terima Kasih</h2><p id="closingText">Terima kasih atas kesudian hadir dan menitipkan doa.</p><div class="divider">❧</div><small id="footerCopyright">© Jemputan</small></footer>
 </main>
 <button class="auto-scroll" id="autoScrollBtn" type="button" aria-pressed="true" style="display:none">Auto scroll: ON</button>
 <button class="music" id="musicBtn" type="button" aria-label="Mainkan muzik" title="Muzik" style="display:none"><b>♫</b><span class="eq"><i></i><i></i><i></i><i></i></span></button>
 <audio id="bgMusic" loop preload="metadata" playsinline></audio>
-<script src="saas-config.js?v=411"></script><script src="public.js?v=411"></script>
+<script src="saas-config.js?v=413"></script><script src="public.js?v=413"></script>
 </body></html>
