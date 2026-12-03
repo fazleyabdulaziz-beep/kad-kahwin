@@ -341,8 +341,28 @@ function uploadImage_(user,d){
   const id=file.getId();
   return {ok:true,url:'https://drive.google.com/uc?export=view&id='+id,thumbnailUrl:'https://drive.google.com/thumbnail?id='+id+'&sz=w1600',id:id};
 }
-function defaultContent_(title,slug){return {title,slug,design:'classic',groomName:'',brideName:'',eventDate:'',eventTime:'',venueName:'',venueAddress:'',mapsUrl:'',openingText:'Dengan izin Allah SWT, kami menjemput anda meraikan hari bahagia kami.',welcomeText:'Dengan penuh rasa kesyukuran ke hadrat Ilahi, kami ingin menjemput tuan/puan sekeluarga untuk bersama-sama meraikan hari bahagia kami. Kehadiran dan doa restu anda amat kami hargai.',invitationText:'Kehadiran dan doa restu anda amat kami hargai.',coverTitle:'JEMPUTAN WALIMATULURUS',coverTagline:'DENGAN PENUH KESYUKURAN, KAMI MENJEMPUT ANDA',bismillah:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',coverButtonText:'BUKA JEMPUTAN',musicUrl:'',shareImageUrl:'',shareVersion:'',gallery:[],showHero:true,showCountdown:true,showWelcome:true,showDetails:true,showMap:true,showRsvp:true,showGallery:true,showWishes:true,showFooter:true,musicOff:false,whatsappFloralFrame:true,theme:{forest:'#294637',sage:'#71866c',cream:'#f7f3e9',gold:'#b99b60',customBg:'#EAF3FA',customAccent:'#5E83A5',customText:'#294B68'}};}
-function validateContent_(c){if(!c||typeof c!=='object')throw new Error('Kandungan tidak sah.');const out=defaultContent_(clean_(c.title,120),slugify_(c.slug||'wedding'));['groomName','brideName','eventDate','eventTime','venueName','venueAddress','mapsUrl','openingText','welcomeText','invitationText','musicUrl','mapsEmbed','coverTitle','coverTagline','bismillah','coverButtonText','heroImage','husbandPhoto','wifePhoto','shareImageUrl','shareVersion'].forEach(k=>out[k]=c[k]===undefined?out[k]:clean_(c[k],k==='mapsEmbed'?2000:1000));['showHero','showCountdown','showWelcome','showDetails','showMap','showRsvp','showGallery','showWishes','showFooter','musicOff','whatsappFloralFrame'].forEach(k=>out[k]=c[k]===undefined?out[k]:!!c[k]);out.design=['classic','botanical','modern','royal','minimal','ocean','navy','customFloral'].includes(c.design)?c.design:'classic';Object.assign(out,mapCoords_(out.mapsUrl));out.gallery=Array.isArray(c.gallery)?c.gallery.slice(0,12).map(x=>clean_(x,1000)):[];if(c.theme&&typeof c.theme==='object')Object.keys(out.theme).forEach(k=>{if(/^#[0-9a-fA-F]{6}$/.test(c.theme[k]||''))out.theme[k]=c.theme[k];});return out;}
+function defaultContent_(title,slug){return {title,slug,design:'classic',groomName:'',brideName:'',eventDate:'',eventTime:'',venueName:'',venueAddress:'',mapLat:'',mapLng:'',openingText:'Dengan izin Allah SWT, kami menjemput anda meraikan hari bahagia kami.',welcomeText:'Dengan penuh rasa kesyukuran ke hadrat Ilahi, kami ingin menjemput tuan/puan sekeluarga untuk bersama-sama meraikan hari bahagia kami. Kehadiran dan doa restu anda amat kami hargai.',invitationText:'Kehadiran dan doa restu anda amat kami hargai.',coverTitle:'JEMPUTAN WALIMATULURUS',coverTagline:'DENGAN PENUH KESYUKURAN, KAMI MENJEMPUT ANDA',bismillah:'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',coverButtonText:'BUKA JEMPUTAN',musicUrl:'',shareImageUrl:'',shareVersion:'',gallery:[],showHero:true,showCountdown:true,showWelcome:true,showDetails:true,showMap:true,showRsvp:true,showGallery:true,showWishes:true,showFooter:true,musicOff:false,whatsappFloralFrame:true,theme:{forest:'#294637',sage:'#71866c',cream:'#f7f3e9',gold:'#b99b60',customBg:'#EAF3FA',customAccent:'#5E83A5',customText:'#294B68'}};}
+function validateContent_(c){
+  if(!c||typeof c!=='object')throw new Error('Kandungan tidak sah.');
+  const out=defaultContent_(clean_(c.title,120),slugify_(c.slug||'wedding'));
+  ['groomName','brideName','eventDate','eventTime','venueName','venueAddress','openingText','welcomeText','invitationText','musicUrl','coverTitle','coverTagline','bismillah','coverButtonText','heroImage','husbandPhoto','wifePhoto','shareImageUrl','shareVersion'].forEach(k=>out[k]=c[k]===undefined?out[k]:clean_(c[k],1000));
+  ['showHero','showCountdown','showWelcome','showDetails','showMap','showRsvp','showGallery','showWishes','showFooter','musicOff','whatsappFloralFrame'].forEach(k=>out[k]=c[k]===undefined?out[k]:!!c[k]);
+  out.design=['classic','botanical','modern','royal','minimal','ocean','navy','customFloral'].includes(c.design)?c.design:'classic';
+  const lat=normalizeMapCoordinate_(c.mapLat,'Latitud',-90,90),lng=normalizeMapCoordinate_(c.mapLng,'Longitud',-180,180);
+  if((lat==='')!==(lng===''))throw new Error('Isi kedua-dua Latitud dan Longitud, atau kosongkan kedua-duanya.');
+  out.mapLat=lat;out.mapLng=lng;
+  out.gallery=Array.isArray(c.gallery)?c.gallery.slice(0,12).map(x=>clean_(x,1000)):[];
+  if(c.theme&&typeof c.theme==='object')Object.keys(out.theme).forEach(k=>{if(/^#[0-9a-fA-F]{6}$/.test(c.theme[k]||''))out.theme[k]=c.theme[k];});
+  return out;
+}
+function normalizeMapCoordinate_(value,label,min,max){
+  const raw=clean_(value,40);
+  if(!raw)return '';
+  if(!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw))throw new Error(label+' mesti nombor perpuluhan yang sah.');
+  const n=Number(raw);
+  if(!isFinite(n)||n<min||n>max)throw new Error(label+' mesti antara '+min+' hingga '+max+'.');
+  return String(Number(n.toFixed(8)));
+}
 function ensure_(ss,n,h){let s=ss.getSheetByName(n);if(!s)s=ss.insertSheet(n);if(!s.getLastRow())s.appendRow(h);}
 function sheet_(n){const s=SpreadsheetApp.getActive().getSheetByName(n);if(!s)throw new Error('Run setup() first. Missing '+n);return s;}
 function hash_(v,s){const bytes=Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256,String(s)+'|'+String(v));return bytes.map(b=>(b+256).toString(16).slice(-2)).join('');}
@@ -372,20 +392,3 @@ function seedFazleyZulaikhaWedding(){
 }
 
 function seedFazleyWedding(){ return seedFazleyZulaikhaWedding(); }
-
-/** Ambil koordinat tepat daripada pautan Google Maps (termasuk pautan pendek maps.app.goo.gl). */
-function mapCoords_(u){
-  const out={mapLat:'',mapLng:''};
-  try{
-    u=String(u||'').trim(); let m;
-    const rx=s=>(m=s.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/)||s.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/)||s.match(/[?&](?:q|ll|query|destination)=(-?\d+\.\d+)(?:,|%2C)\s*(-?\d+\.\d+)/)||s.match(/^(-?\d+\.\d+)\s*,\s*(-?\d+\.\d+)$/));
-    if(rx(u)) return {mapLat:m[1],mapLng:m[2]};
-    for(let i=0;i<6&&/^https?:\/\/(maps\.app\.goo\.gl|goo\.gl|(www\.)?google\.[a-z.]+\/maps)/i.test(u);i++){
-      const r=UrlFetchApp.fetch(u,{followRedirects:false,muteHttpExceptions:true}),h=r.getAllHeaders(),loc=h.Location||h.location;
-      if(loc){u=String(loc); if(rx(u)) return {mapLat:m[1],mapLng:m[2]}; continue;}
-      if(rx(r.getContentText().slice(0,300000))) return {mapLat:m[1],mapLng:m[2]};
-      break;
-    }
-  }catch(e){}
-  return out;
-}

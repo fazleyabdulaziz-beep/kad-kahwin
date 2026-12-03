@@ -1,39 +1,35 @@
-# Jemputan V4.20 — WhatsApp guna background cover yang sama
+# Jemputan V4.22 — Google Maps berdasarkan koordinat sahaja
 
-## Perubahan utama
-- Gambar WhatsApp kini menggunakan fail artwork cover sebenar yang sama seperti halaman **Buka Jemputan** (`blue-serenity-cover-v420.jpg`).
-- Untuk nisbah WhatsApp 1200×630, sistem memotong kawasan tengah artwork portrait yang sama; ia tidak lagi menggunakan background share yang berbeza.
-- Bingkai bunga lutsinar dan garisan emas dikekalkan di atas crop tersebut.
-- Nama pengantin, Bismillah, tajuk, tagline dan butang dilukis secara dinamik daripada data Dashboard. Tiada nama dibakar ke dalam fail artwork.
-- Butang pada preview dialihkan ke atas supaya tidak bertindih dengan hiasan dedaun pada garisan bawah bingkai.
-- Cache key dinaikkan ke V4.20 untuk cover, preview dan skrip.
-- Background share lama `blue-serenity-share-bg-v419.jpg` dibuang.
+Versi ini menukar sistem lokasi supaya peta dan butang pandu arah menggunakan **Latitude + Longitude sahaja**.
 
-## Fail aset yang digunakan
-- `assets/blue-serenity-cover-v420.jpg` — background cover dan sumber background WhatsApp.
-- `assets/whatsapp-floral-frame-v420.png` — bingkai bunga telus untuk WhatsApp.
+## Perubahan
 
-## Cara kemas kini
-1. Extract ZIP ke folder projek `Kad Kahwin`.
-2. Salin semua kandungan folder ke root repository GitHub Pages pada branch yang digunakan sekarang.
-3. Pastikan kedua-dua aset di atas dimuat naik dalam folder `assets`.
-4. Tunggu GitHub Pages selesai deploy.
-5. Refresh Dashboard dengan `Ctrl + F5`.
-6. Buka jemputan, semak tab Pratonton WhatsApp, kemudian tekan **Terbitkan** semula.
-7. Kongsi URL baharu yang dijana.
+- Dashboard kini mempunyai medan `Latitud` dan `Longitud`.
+- Pautan Google Maps, kod iframe dan alamat teks tidak lagi digunakan untuk menentukan pin.
+- Peta dibina daripada koordinat: `https://www.google.com/maps?q=LAT,LNG&z=17&output=embed`.
+- Butang Pandu Arah menggunakan koordinat yang sama.
+- Pin hiasan yang dahulu berada pada kedudukan tetap di tengah iframe dibuang. Pin yang kelihatan ialah pin sebenar daripada Google Maps.
+- Nama tempat dan alamat masih boleh dipaparkan sebagai teks, tetapi tidak mempengaruhi titik peta.
+- Koordinat disahkan: Latitud -90 hingga 90, Longitud -180 hingga 180. Kedua-duanya mesti diisi bersama.
 
-## Backend dan keselamatan
-- Tiada perubahan Apps Script diperlukan untuk perubahan background ini.
-- Kekalkan `GITHUB_TOKEN`, `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_BRANCH` dan `GITHUB_PAGES_BASE` sedia ada dalam Script Properties.
-- Tiada Cloudflare, Worker, Wrangler atau Google Cloud.
+## Cara mendapatkan koordinat
 
-## Semakan
-- `admin.js`, `public.js` dan `Code.gs` disemak sintaks.
-- HTML references dan nama aset disemak.
-- Render contoh WhatsApp 1200×630 dibuat menggunakan crop daripada artwork cover yang sama dan bingkai bunga v420.
-- Ujian publish sebenar dan crawler WhatsApp memerlukan deployment ke GitHub Pages milik pengguna.
+1. Buka Google Maps dan cari lokasi majlis.
+2. Pada komputer, klik kanan pada titik tepat. Pada telefon, tekan lama pada titik tepat sehingga pin muncul.
+3. Salin dua nombor koordinat yang dipaparkan, contohnya `3.1390, 101.6869`.
+4. Masukkan `3.1390` dalam Latitud dan `101.6869` dalam Longitud.
+5. Semak peta dalam pratonton jemputan.
 
+## Pemasangan
 
-## V4.21 — Navigasi Google Maps Sahaja
-- Halaman jemputan hanya memaparkan pautan Google Maps untuk peta dan pandu arah.
-- Tiada perubahan Apps Script, GitHub Token atau proses penerbitan WhatsApp.
+1. Gantikan fail projek dalam repository GitHub Pages dengan kandungan folder `Kad Kahwin` ini.
+2. Gantikan `Code.gs` dalam Apps Script dengan fail versi ini.
+3. Deploy Apps Script sebagai **New version**. Kekalkan deployment URL, token GitHub dan Script Properties sedia ada.
+4. Muat semula Dashboard dengan `Ctrl + F5`.
+5. Buka jemputan, isi kedua-dua koordinat, tekan **Simpan Draf**, kemudian semak peta. Selepas betul, tekan **Terbitkan**.
+
+## Data lama
+
+Alamat lokasi lama kekal sebagai teks. Jika rekod lama mempunyai `mapLat` dan `mapLng`, ia akan terus digunakan. Jika tiada, masukkan koordinat secara manual. Sistem tidak lagi cuba meneka koordinat daripada pautan atau alamat lama.
+
+Tiada Cloudflare atau Google Cloud diperlukan. Token GitHub sedia ada tidak perlu ditukar.

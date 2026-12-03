@@ -185,24 +185,11 @@ button,input,select,textarea{font:inherit}.hidden{display:none!important}.site{d
 @media(prefers-reduced-motion:reduce){.hero-couple-art-wrap{animation:none}}
 
 
-/* V4: deterministic auto-scroll and animated venue pin */
+/* V4.22: coordinate-only Google Maps; no decorative pin overlay. */
 html.auto-scrolling{scroll-behavior:auto!important}
 html.auto-scrolling body{scroll-behavior:auto!important}
 .mapwrap{position:relative;isolation:isolate}
 .mapwrap iframe{position:relative;z-index:1}
-.map-pin-animated{position:absolute;z-index:4;left:50%;top:46%;width:1px;height:1px;pointer-events:none;opacity:0;transform:translate(-50%,-50%)}
-.map-pin-animated.active{opacity:1}
-.map-pin-pulse{position:absolute;left:0;top:0;width:24px;height:24px;transform:translate(-50%,-50%);border:2px solid #d84b69;border-radius:50%;animation:mapPulse 2s ease-out infinite}
-.map-pin-pulse:after{content:"";position:absolute;inset:5px;border-radius:50%;background:#d84b69;opacity:.22}
-.map-pin-shape{position:absolute;left:0;top:-11px;width:34px;height:34px;border-radius:55% 55% 55% 0;background:linear-gradient(145deg,#e85b76,#b92e50);border:3px solid #fff9f2;box-shadow:0 5px 16px #4e233455;transform:translate(-50%,-100%) rotate(-45deg) scale(.65);opacity:0}
-.map-pin-shape i{position:absolute;left:50%;top:50%;width:9px;height:9px;border-radius:50%;background:#fff;transform:translate(-50%,-50%)}
-.map-pin-animated.active .map-pin-shape{animation:mapPinDrop .78s cubic-bezier(.2,.85,.3,1.25) forwards}
-.map-pin-label{position:absolute;left:0;top:-55px;white-space:nowrap;transform:translate(-50%,0) translateY(8px);opacity:0;padding:7px 11px;border-radius:999px;background:#fffdf7;color:#344a38;border:1px solid #c9b37e;box-shadow:0 6px 18px #14251d25;font:700 9px/1.2 "DM Sans",sans-serif;letter-spacing:.12em}
-.map-pin-animated.active .map-pin-label{animation:mapLabelIn .5s .5s ease forwards}
-@keyframes mapPinDrop{0%{opacity:0;transform:translate(-50%,-145%) rotate(-45deg) scale(.45)}65%{opacity:1;transform:translate(-50%,-80%) rotate(-45deg) scale(1.1)}100%{opacity:1;transform:translate(-50%,-100%) rotate(-45deg) scale(1)}}
-@keyframes mapPulse{0%{opacity:.85;transform:translate(-50%,-50%) scale(.55)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.9)}}
-@keyframes mapLabelIn{to{opacity:1;transform:translate(-50%,0)}}
-@media(prefers-reduced-motion:reduce){.map-pin-pulse,.map-pin-shape,.map-pin-label{animation:none!important;opacity:1!important;transform:translate(-50%,-100%) rotate(-45deg) scale(1)}.map-pin-pulse{opacity:.45!important;transform:translate(-50%,-50%)!important}}
 
 
 /* ================= V4.1 BLUE SERENITY — Canva-inspired website cover ================= */
@@ -623,5 +610,5 @@ body.blue-opening-cover .floral-cover .open-btn:after{content:"›";font-size:1.
 <button class="auto-scroll" id="autoScrollBtn" type="button" aria-pressed="true" style="display:none">Auto scroll: ON</button>
 <button class="music" id="musicBtn" type="button" aria-label="Mainkan muzik" title="Muzik" style="display:none"><b>♫</b><span class="eq"><i></i><i></i><i></i><i></i></span></button>
 <audio id="bgMusic" loop preload="metadata" playsinline></audio>
-<script src="saas-config.js?v=420"></script><script src="public.js?v=420"></script>
+<script src="saas-config.js?v=422"></script><script src="public.js?v=422"></script>
 </body></html>
