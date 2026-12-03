@@ -21,7 +21,7 @@
  $('newWeddingBtn').onclick=$('newWeddingBtn2').onclick=()=>{$('createModal').classList.remove('hidden');$('createError').textContent='';if(me.role!=='platform_admin'){ $('createForm').elements.ownerEmail.value=me.email;$('createForm').elements.ownerEmail.readOnly=true;$('createForm').elements.ownerPassword.closest('label');$('createForm').elements.ownerPassword.required=false;$('createForm').elements.ownerPassword.disabled=true;$('createForm').elements.ownerPassword.previousElementSibling.textContent='Owner password (managed by existing account)';}else{$('createForm').elements.ownerEmail.readOnly=false;$('createForm').elements.ownerPassword.disabled=false;$('createForm').elements.ownerPassword.required=true;}};
  $('closeModal').onclick=()=>$('createModal').classList.add('hidden');
  $('createForm').addEventListener('submit',async e=>{e.preventDefault();const f=new FormData(e.target);try{const r=await call('createWedding',{title:f.get('title'),groomName:f.get('groomName'),brideName:f.get('brideName'),slug:f.get('slug'),ownerEmail:f.get('ownerEmail'),ownerPassword:f.get('ownerPassword')});$('createModal').classList.add('hidden');e.target.reset();await refresh();toast('Website jemputan berjaya dicipta');await openEditor(r.wedding.id);}catch(err){$('createError').textContent=err.message;}});
- async function openEditor(id){try{const r=await call('getWedding',{weddingId:id});current=r.wedding;content=r.wedding.content;fillForm(content);$('editorTitle').textContent=content.title||'Edit jemputan';$('editorSlug').textContent='Slug jemputan: '+content.slug;nav('editor');setPreviewStage('cover');updatePreview();}catch(e){toast(e.message);}}
+ async function openEditor(id){try{const r=await call('getWedding',{weddingId:id});current=r.wedding;content=r.wedding.content;fillForm(content);$('editorTitle').textContent=content.title||'Edit jemputan';$('editorSlug').textContent='Slug jemputan: '+content.slug;nav('editor');setPreviewStage('whatsapp');updatePreview();}catch(e){toast(e.message);}}
  function fillForm(c){const f=$('editorForm');[...K].forEach(k=>{if(f.elements[k])f.elements[k].value=c[k]||'';});updateCoupleNameSamples();f.elements.gallery.value=(c.gallery||[]).join('\n');renderUploadPreviews(c);B.forEach(k=>f.elements[k].checked=k==='musicOff'?!!c[k]:c[k]!==false);C.forEach(k=>{if(f.elements[k])f.elements[k].checked=c[k]!==false;});const design=c.design||'classic';f.querySelectorAll('input[name=design]').forEach(x=>x.checked=x.value===design);['forest','sage','cream','gold'].forEach(k=>f.elements[k].value=(c.theme||{})[k]||({forest:'#294637',sage:'#71866c',cream:'#f7f3e9',gold:'#b99b60'}[k]));const isBlueSerenity=design==='customFloral';
  ['customBg','customAccent','customText'].forEach(k=>{if(f.elements[k]){const defaults={customBg:'#EAF3FA',customAccent:'#5E83A5',customText:'#294B68'};const oldPink={customBg:'#fff8f5',customAccent:'#bd7f8b',customText:'#49343b'};const saved=(c.theme||{})[k];f.elements[k].value=(isBlueSerenity&&(!saved||saved.toLowerCase()===oldPink[k].toLowerCase()))?defaults[k]:(saved||defaults[k]);}});}
 
@@ -90,7 +90,7 @@
  }
  function readForm(){const f=$('editorForm'),o={};[...K].forEach(k=>o[k]=f.elements[k].value.trim());o.gallery=f.elements.gallery.value.split('\n').map(x=>x.trim()).filter(Boolean);B.forEach(k=>o[k]=f.elements[k].checked);C.forEach(k=>{if(f.elements[k])o[k]=f.elements[k].checked;});o.design=f.elements.design.value||'classic';o.theme={};['forest','sage','cream','gold','customBg','customAccent','customText'].forEach(k=>{if(f.elements[k])o.theme[k]=f.elements[k].value;});return o;}
  $('editorForm').addEventListener('input',e=>{if(e.target.name==='groomName'||e.target.name==='brideName')updateCoupleNameSamples();updatePreview();});
- let pvT,pvStage='cover',pvRenderSeq=0;
+ let pvT,pvStage='whatsapp',pvRenderSeq=0;
  const stageLabels={cover:'Pratonton halaman pembukaan',invite:'Pratonton selepas Buka Jemputan',whatsapp:'Pratonton gambar WhatsApp'};
  function setPreviewStatus(message,isError=false){const el=$('pvStatus');if(!el)return;el.textContent=message;el.classList.toggle('error',!!isError);}
  function sendPreviewToFrame(c){
@@ -112,6 +112,7 @@
  $('pv').addEventListener('error',()=>setPreviewStatus('Gagal membuka invite.html. Pastikan fail invite.html dimuat naik bersama index.html.',true));
  async function paintWhatsAppPreview(c,seq){
   const status=$('waPreviewAssetStatus'),img=$('waPreviewImg');
+  img.onerror=()=>{if(status){status.classList.add('error');status.textContent='Imej pratonton tidak dapat dipaparkan. Cuba refresh Dashboard.';}};
   try{
    if(status){status.classList.remove('error');status.textContent=c.design==='customFloral'?'Sedang memadankan reka bentuk cover Blue Serenity…':(c.whatsappFloralFrame===false?'Hiasan tambahan dimatikan.':'Sedang memuatkan hiasan preview…');}
    const dataUrl=await makeWhatsAppPreview(c,'dataURL');if(seq!==pvRenderSeq)return;
@@ -120,7 +121,7 @@
    $('waPreviewTitle').textContent=names+' | Jemputan Walimatulurus';
    $('waPreviewDesc').textContent=[c.coverTagline,formatEventDate(c.eventDate),c.venueName,c.venueAddress].filter(Boolean).join(' · ')||'Jemputan digital untuk meraikan hari bahagia.';
    let host='Pautan jemputan';try{host=new URL(shareUrl(c.slug||current?.slug||'',c.shareVersion||'')).host;}catch(e){}$('waPreviewDomain').textContent=host;
-   if(status){status.classList.remove('error');status.textContent=c.design==='customFloral'?'Pratonton dipadankan dengan cover Buka Jemputan':'Pratonton dikemas kini dengan hiasan pilihan';}
+   if(status){status.classList.toggle('error',!!window.__waPreviewFallbackUsed);status.textContent=window.__waPreviewFallbackUsed?'Pratonton dipaparkan menggunakan latar sandaran. Semak fail aset V4.17 di GitHub Pages.':(c.design==='customFloral'?'Pratonton Blue Serenity berjaya dijana daripada artwork cover baharu.':'Pratonton WhatsApp berjaya dijana.');}
   }catch(e){
    console.warn('WhatsApp preview:',e);
    if(seq!==pvRenderSeq)return;
@@ -149,81 +150,67 @@
  async function saveDraft(){if(!current)throw new Error('Select a wedding first.');const c=readForm();const r=await call('saveDraft',{weddingId:current.id,content:c});content=r.content;current.slug=c.slug;$('editorSlug').textContent='Slug jemputan: '+c.slug;await refresh();return c;}
  $('saveBtn').onclick=e=>busy(e.currentTarget,'Menyimpan…',async()=>{try{await saveDraft();toast('Draf berjaya disimpan');}catch(x){toast(x.message);}});
  let whatsappFloralFramePromise=null,blueCoverShareArtPromise=null;
- const WHATSAPP_FRAME_ASSET_VERSION='416';
- const BLUE_COVER_SHARE_ASSET_VERSION='416';
+ const WHATSAPP_FRAME_ASSET_VERSION='417';
+ const BLUE_COVER_SHARE_ASSET_VERSION='417';
+ function loadImageAsset(path,label,expectedW,expectedH){
+  return new Promise((resolve,reject)=>{
+   const img=new Image();let finished=false;
+   const timer=setTimeout(()=>finish(new Error(label+' mengambil masa terlalu lama untuk dimuatkan.')),7000);
+   function finish(err){if(finished)return;finished=true;clearTimeout(timer);if(err)reject(err);else resolve(img);}
+   img.onload=()=>{if((expectedW&&img.naturalWidth!==expectedW)||(expectedH&&img.naturalHeight!==expectedH))finish(new Error('Saiz aset '+label+' tidak sah.'));else finish();};
+   img.onerror=()=>finish(new Error(label+' tidak dapat dimuatkan. Pastikan semua fail assets V4.17 dimuat naik ke GitHub Pages.'));
+   img.src=new URL(path+'?v=417',document.baseURI).href;
+  });
+ }
  function loadWhatsAppFloralFrame(){
-  if(!whatsappFloralFramePromise){
-   whatsappFloralFramePromise=new Promise((resolve,reject)=>{
-    const img=new Image();
-    img.onload=()=>{
-     if(img.naturalWidth!==1200||img.naturalHeight!==630){reject(new Error('Saiz bingkai bunga tidak sah. Muat naik semula assets/whatsapp-floral-frame.png (1200 × 630).'));return;}
-     resolve(img);
-    };
-    img.onerror=()=>{
-     whatsappFloralFramePromise=null;
-     reject(new Error('Bingkai bunga tidak dapat dimuat. Pastikan assets/whatsapp-floral-frame.png dimuat naik ke GitHub Pages bersama index.html, kemudian refresh Dashboard.'));
-    };
-    const frameUrl=new URL('assets/whatsapp-floral-frame.png?v='+WHATSAPP_FRAME_ASSET_VERSION,document.baseURI);
-    img.src=frameUrl.href;
-   });
-  }
+  if(!whatsappFloralFramePromise)whatsappFloralFramePromise=loadImageAsset('assets/whatsapp-floral-frame.png','Bingkai bunga WhatsApp',1200,630).catch(e=>{whatsappFloralFramePromise=null;throw e;});
   return whatsappFloralFramePromise;
  }
  function loadBlueCoverShareArt(){
-  if(!blueCoverShareArtPromise){
-   blueCoverShareArtPromise=new Promise((resolve,reject)=>{
-    const img=new Image();
-    img.onload=()=>{
-     if(img.naturalWidth!==1200||img.naturalHeight!==630){blueCoverShareArtPromise=null;reject(new Error('Saiz latar Blue Serenity WhatsApp tidak sah. Sila muat naik semula assets/canva-blue-opening-share-art.svg.'));return;}
-     resolve(img);
-    };
-    img.onerror=()=>{
-     blueCoverShareArtPromise=null;
-     reject(new Error('Latar Blue Serenity tidak dapat dimuat. Pastikan assets/canva-blue-opening-share-art.svg dimuat naik ke GitHub Pages bersama index.html, kemudian refresh Dashboard.'));
-    };
-    img.src=new URL('assets/canva-blue-opening-share-art.svg?v='+BLUE_COVER_SHARE_ASSET_VERSION,document.baseURI).href;
-   });
-  }
+  if(!blueCoverShareArtPromise)blueCoverShareArtPromise=loadImageAsset('assets/blue-serenity-share-v417.jpg','Latar Blue Serenity WhatsApp',1200,630).catch(e=>{blueCoverShareArtPromise=null;throw e;});
   return blueCoverShareArtPromise;
  }
+ async function waitForInvitationFonts(){
+  if(!document.fonts)return;
+  const fontJobs=[
+   document.fonts.load('500 48px "Cormorant Garamond"'),
+   document.fonts.load('400 28px Amiri'),
+   document.fonts.load('600 18px "DM Sans"'),
+   document.fonts.load('400 42px "Playfair Display"')
+  ];
+  await Promise.race([Promise.allSettled(fontJobs),new Promise(resolve=>setTimeout(resolve,1600))]);
+ }
+ function drawBlueSerenityFallbackBackground(g,W,H){
+  const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#F7FBFE');bg.addColorStop(.55,'#E7F1F8');bg.addColorStop(1,'#D5E6F1');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.save();g.strokeStyle='rgba(185,154,104,.55)';g.lineWidth=2;roundRect(g,20,18,W-40,H-36,28);g.stroke();roundRect(g,30,28,W-60,H-56,22);g.stroke();
+  g.strokeStyle='rgba(110,148,177,.4)';g.lineWidth=2;
+  function leaf(x,y,a){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,0);g.bezierCurveTo(24,-28,52,-28,66,0);g.bezierCurveTo(48,27,22,26,0,0);g.stroke();g.beginPath();g.moveTo(0,0);g.lineTo(66,0);g.stroke();g.restore();}
+  for(let i=0;i<5;i++){leaf(36+i*24,80+i*25,-.55);leaf(W-36-i*24,H-80-i*25,2.5);}
+  g.strokeStyle='rgba(185,154,104,.72)';g.beginPath();g.moveTo(310,125);g.lineTo(890,125);g.moveTo(310,505);g.lineTo(890,505);g.stroke();g.restore();
+ }
  async function makeWhatsAppPreview(c,output='blob'){
-  if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   const W=1200,H=630,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const g=canvas.getContext('2d');
-  const isBlue=c.design==='customFloral';
-  // When Blue Serenity is selected, render the same artwork, typography, couple names,
-  // tagline and button as the actual opening cover. The old rose frame is not layered on top.
-  const matchOpeningCover=isBlue;
-  const coverArt=matchOpeningCover?await loadBlueCoverShareArt():null;
-  // Non-Blue themes retain their optional legacy floral frame. Blue Serenity always mirrors the opening cover.
-  const floralFrame=(!matchOpeningCover&&c.whatsappFloralFrame!==false)?await loadWhatsAppFloralFrame():null;
-  if(coverArt){
-   g.drawImage(coverArt,0,0,W,H);
+  if(!g)throw new Error('Pelayar tidak dapat menyediakan kanvas untuk preview WhatsApp.');
+  await waitForInvitationFonts();
+  const isBlue=c.design==='customFloral';let coverArt=null,floralFrame=null,usedFallback=false;
+  if(isBlue){try{coverArt=await loadBlueCoverShareArt();}catch(err){console.warn('Blue Serenity artwork fallback:',err);usedFallback=true;}}
+  else if(c.whatsappFloralFrame!==false){try{floralFrame=await loadWhatsAppFloralFrame();}catch(err){console.warn('Floral frame fallback:',err);usedFallback=true;}}
+  if(isBlue){
+   if(coverArt)g.drawImage(coverArt,0,0,W,H);else drawBlueSerenityFallbackBackground(g,W,H);
    drawBlueSerenityWhatsAppCover(g,c,W,H);
   }else{
-   const palette=isBlue?{bg:c.theme?.customBg||'#EAF3FA',accent:c.theme?.customAccent||'#5E83A5',ink:c.theme?.customText||'#294B68',gold:'#B9A77D'}:{bg:c.theme?.cream||'#F2F5F8',accent:c.theme?.sage||'#6D8EAA',ink:c.theme?.forest||'#294B68',gold:c.theme?.gold||'#B9A77D'};
+   const palette={bg:c.theme?.cream||'#F2F5F8',accent:c.theme?.sage||'#6D8EAA',ink:c.theme?.forest||'#294B68',gold:c.theme?.gold||'#B99B7A'};
    const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,palette.bg);bg.addColorStop(.55,'#F9FCFF');bg.addColorStop(1,'#DCEAF5');g.fillStyle=bg;g.fillRect(0,0,W,H);
-   g.save();g.globalAlpha=.26;g.strokeStyle=palette.gold;g.lineWidth=2;
-   [[-65,40,300],[W+30,H-5,290],[W-80,-100,190]].forEach(([x,y,r])=>{g.beginPath();g.arc(x,y,r,0,Math.PI*2);g.stroke();g.beginPath();g.arc(x,y,r+18,0,Math.PI*2);g.stroke();});
-   function leaf(x,y,ang,scale){g.save();g.translate(x,y);g.rotate(ang);g.scale(scale,scale);g.beginPath();g.moveTo(0,0);g.bezierCurveTo(28,-38,70,-38,82,0);g.bezierCurveTo(58,35,23,35,0,0);g.stroke();g.beginPath();g.moveTo(0,0);g.quadraticCurveTo(42,0,82,0);g.stroke();g.restore();}
-   for(let i=0;i<5;i++){leaf(75+i*18,160+i*28,-.65,.9);leaf(W-80-i*18,H-155-i*28,2.5,.9);}g.restore();
-   g.save();g.shadowColor='rgba(42,75,105,.13)';g.shadowBlur=38;g.shadowOffsetY=14;g.fillStyle='rgba(255,255,255,.80)';roundRect(g,92,48,W-184,H-96,32);g.fill();g.restore();
-   g.save();g.strokeStyle=palette.gold;g.globalAlpha=.72;g.lineWidth=1.6;roundRect(g,111,67,W-222,H-134,24);g.stroke();g.restore();
-   const center=W/2;
-   g.textAlign='center';g.fillStyle=palette.ink;g.font='28px Amiri, serif';g.fillText(c.bismillah||'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',center,126);
-   g.fillStyle=palette.accent;g.font='600 18px "DM Sans",Arial,sans-serif';g.letterSpacing='4px';
-   drawFit(g,String(c.coverTitle||'JEMPUTAN WALIMATULURUS').replace(/\n/g,' '),center,188,870,22,'600 22px "DM Sans",Arial,sans-serif',palette.accent);
-   g.letterSpacing='0px';
-   const groom=String(c.groomName||'Nama Pengantin Lelaki'),bride=String(c.brideName||'Nama Pengantin Perempuan');
-   drawFit(g,groom,center,292,900,70,'500 78px "Cormorant Garamond",Georgia,serif',palette.ink);
-   g.fillStyle=palette.gold;g.font='italic 44px "Cormorant Garamond",Georgia,serif';g.fillText('&',center,351);
-   drawFit(g,bride,center,423,900,70,'500 78px "Cormorant Garamond",Georgia,serif',palette.ink);
-   g.fillStyle=palette.accent;g.font='500 16px "DM Sans",Arial,sans-serif';
-   drawFit(g,String(c.coverTagline||'DENGAN PENUH KESYUKURAN, KAMI MENJEMPUT ANDA').replace(/\n/g,' '),center,478,900,17,'500 18px "DM Sans",Arial,sans-serif',palette.accent);
-   const details=[formatEventDate(c.eventDate),c.venueName||''];const detail=details.filter(Boolean).join('  ·  ');
-   g.fillStyle=palette.ink;g.font='500 17px "DM Sans",Arial,sans-serif';drawFit(g,detail,center,526,930,16,'500 18px "DM Sans",Arial,sans-serif',palette.ink);
-   g.fillStyle=palette.gold;g.fillRect(center-55,548,110,2);
-   if(floralFrame){g.save();g.globalAlpha=1;g.drawImage(floralFrame,0,0,W,H);g.restore();}
+   g.save();g.shadowColor='rgba(42,75,105,.12)';g.shadowBlur=28;g.shadowOffsetY=8;g.fillStyle='rgba(255,255,255,.74)';roundRect(g,70,28,W-140,H-56,28);g.fill();g.restore();
+   g.save();g.strokeStyle=palette.gold;g.globalAlpha=.8;g.lineWidth=1.8;roundRect(g,88,45,W-176,H-90,22);g.stroke();g.restore();
+   const center=W/2;g.textAlign='center';g.fillStyle=palette.ink;g.font='28px Amiri,serif';g.fillText(c.bismillah||'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ',center,124);
+   drawFit(g,String(c.coverTitle||'JEMPUTAN WALIMATULURUS').replace(/\n/g,' '),center,190,890,22,'600 22px "DM Sans",Arial,sans-serif',palette.accent);
+   drawFit(g,String(c.groomName||'Nama Pengantin Lelaki'),center,302,930,70,'500 76px "Cormorant Garamond",Georgia,serif',palette.ink);
+   g.fillStyle=palette.gold;g.font='italic 42px "Playfair Display","Cormorant Garamond",Georgia,serif';g.fillText('&',center,355);
+   drawFit(g,String(c.brideName||'Nama Pengantin Perempuan'),center,438,930,70,'500 76px "Cormorant Garamond",Georgia,serif',palette.ink);
+   if(floralFrame)g.drawImage(floralFrame,0,0,W,H);
   }
+  window.__waPreviewFallbackUsed=usedFallback;
   if(output==='dataURL')return canvas.toDataURL('image/png');
   return await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('Gagal menghasilkan gambar preview WhatsApp.')),'image/png'));
  }

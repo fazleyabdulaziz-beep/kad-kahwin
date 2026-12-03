@@ -40,3 +40,8 @@ Lihat `README-V4.15-WHATSAPP-FLORAL-CACHE-FIX.md`. Penting: upload semua fail da
 ## V4.16 — WhatsApp Preview Matched to Opening Cover
 
 Lihat `README-V4.16-WHATSAPP-SAMA-DENGAN-COVER.md`. Tema Blue Serenity kini menghasilkan imej WhatsApp dengan reka bentuk yang sama seperti cover Buka Jemputan.
+
+
+## V4.17
+
+V4.17 refreshes the Blue Serenity cover artwork and WhatsApp share preview. WhatsApp previews use the existing GitHub Token + Apps Script + GitHub Pages flow only. No Cloudflare Worker or Google Cloud Run is required. See `README-V4.17-GITHUB-TOKEN-ONLY.md`.

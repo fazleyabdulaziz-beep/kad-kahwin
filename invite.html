@@ -215,7 +215,7 @@ body.design-customFloral{
 body.design-customFloral .cover.floral-cover{
  min-height:100svh;display:grid;place-items:center;padding:clamp(26px,5vw,58px) 20px;
  position:relative;isolation:isolate;overflow:hidden;
- background:#EAF3FA url('./assets/blue-serenity-cover-bg.svg') center/cover no-repeat;
+ background:#EAF3FA url('./assets/blue-serenity-cover-v417.jpg?v=417') center/cover no-repeat;
  transition:opacity .9s .55s,transform .9s .55s,filter .9s .55s;
 }
 body.design-customFloral .cover.floral-cover:before,
@@ -312,7 +312,7 @@ body.design-customFloral .divider:before,body.design-customFloral .divider:after
 /* ===== V4.6: Canva Blue Serenity cover — editable HTML text over layered artwork ===== */
 body.design-customFloral .cover.floral-cover{
  min-height:100svh;height:100svh;padding:0;display:block;position:relative;isolation:isolate;overflow:hidden;
- background:#EAF3FA url('./assets/canva-blue-opening-art.svg') center center/cover no-repeat;
+ background:#EAF3FA url('./assets/blue-serenity-cover-v417.jpg?v=417') center center/cover no-repeat;
 }
 body.design-customFloral .cover.floral-cover:before,
 body.design-customFloral .cover.floral-cover:after{content:none!important;display:none!important}
@@ -426,6 +426,82 @@ body.design-customFloral .hero .bismillah {
   font-family: "Amiri", "Cormorant Garamond", serif;
 }
 
+
+
+/* ===== V4.17: fresh watercolor Blue Serenity cover artwork ===== */
+body.design-customFloral .cover.floral-cover{
+  min-height:100svh;height:max(100svh,700px);padding:0;display:grid;place-items:center;
+  background-color:#EAF3FA;
+  background-image:url('./assets/blue-serenity-cover-v417.jpg?v=417');
+  background-position:center center;background-repeat:no-repeat;background-size:auto 100%;
+  overflow:hidden;isolation:isolate;
+}
+body.design-customFloral .floral-cover-inner{
+  position:relative;width:min(100vw,56.25vh);height:max(100svh,700px);min-height:700px;
+  max-height:1920px;margin:0;padding:0;display:block;text-align:center;z-index:2;
+  background:transparent!important;border:0!important;border-radius:0!important;
+  outline:0!important;outline-offset:0;box-shadow:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+  animation:none!important;overflow:visible;
+}
+body.design-customFloral .floral-cover-inner:before,
+body.design-customFloral .floral-cover-inner:after{content:none!important;display:none!important}
+body.design-customFloral .cover.floral-cover:before,
+body.design-customFloral .cover.floral-cover:after{content:none!important;display:none!important}
+body.design-customFloral .cover-bismillah{
+  position:absolute;top:15.1%;left:5%;width:90%;margin:0;text-align:center;
+  color:#315A79;font-family:"Amiri",serif;font-size:clamp(1.2rem,3.0vh,1.75rem);
+  line-height:1.65;text-shadow:0 1px 0 rgba(255,255,255,.82);
+}
+body.design-customFloral #coverTitle{
+  position:absolute;top:25.0%;left:8%;width:84%;margin:0;text-align:center;
+  color:#4C6F89;font-family:"DM Sans",Arial,sans-serif;
+  font-size:clamp(.66rem,1.45vh,.88rem);font-weight:700;letter-spacing:.19em;line-height:1.6;
+  text-shadow:0 1px 0 rgba(255,255,255,.8);
+}
+body.design-customFloral .cover-couple-names{
+  position:absolute;top:33.0%;left:5%;width:90%;margin:0;padding:0;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  color:#294F6C;font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:clamp(2.05rem,6.0vh,3.65rem);font-weight:500;line-height:.96;letter-spacing:-.025em;
+  text-shadow:0 1px 0 rgba(255,255,255,.72);text-wrap:balance;
+}
+body.design-customFloral .cover-couple-names>.couple-name-text{
+  display:block;max-width:100%;font-family:"Cormorant Garamond",Georgia,serif!important;
+  font-weight:500!important;overflow-wrap:anywhere;
+}
+body.design-customFloral .cover-couple-names>.couple-name-connector{
+  display:block;margin:4px 0 2px;color:#B3945D;
+  font-family:"Playfair Display","Cormorant Garamond",Georgia,serif!important;
+  font-size:.72em;font-style:italic;font-weight:400;line-height:1;
+}
+body.design-customFloral #coverTagline{
+  position:absolute;top:56.3%;left:8%;width:84%;margin:0;text-align:center;
+  color:#4B6F88;font-family:"DM Sans",Arial,sans-serif;
+  font-size:clamp(.56rem,1.25vh,.74rem);font-weight:700;letter-spacing:.12em;line-height:1.8;
+  text-shadow:0 1px 0 rgba(255,255,255,.82);
+}
+body.design-customFloral .floral-cover .open-btn{
+  position:absolute;top:65.5%;left:50%;transform:translateX(-50%);margin:0;
+  display:inline-flex;align-items:center;justify-content:center;gap:10px;
+  min-width:min(68%,260px);max-width:84%;padding:14px 24px;
+  color:#F9FCFF;background:linear-gradient(135deg,#6F94B4,#456E91 62%,#345977);
+  border:1.5px solid #B99C6B;border-radius:999px;
+  font-family:"DM Sans",Arial,sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.16em;
+  box-shadow:0 10px 24px rgba(40,75,105,.2),inset 0 1px 0 rgba(255,255,255,.38);
+  transition:transform .22s ease,box-shadow .22s ease;
+}
+body.design-customFloral .floral-cover .open-btn:hover{transform:translate(-50%,-2px);box-shadow:0 14px 28px rgba(40,75,105,.25)}
+body.design-customFloral .floral-cover .open-btn:after{content:"›";font-size:1.35rem;font-weight:400;line-height:.7}
+@media(max-height:760px){
+ body.design-customFloral .cover-bismillah{top:13.4%}
+ body.design-customFloral #coverTitle{top:23.2%}
+ body.design-customFloral .cover-couple-names{top:31.5%;font-size:clamp(1.9rem,5.5vh,3.1rem)}
+ body.design-customFloral #coverTagline{top:54.5%}
+ body.design-customFloral .floral-cover .open-btn{top:63.7%;padding:12px 22px}
+}
+@media(prefers-reduced-motion:reduce){body.design-customFloral .floral-cover .open-btn{transition:none!important}}
+
 </style>
 </head>
 <body>
@@ -495,5 +571,5 @@ body.design-customFloral .hero .bismillah {
 <button class="auto-scroll" id="autoScrollBtn" type="button" aria-pressed="true" style="display:none">Auto scroll: ON</button>
 <button class="music" id="musicBtn" type="button" aria-label="Mainkan muzik" title="Muzik" style="display:none"><b>♫</b><span class="eq"><i></i><i></i><i></i><i></i></span></button>
 <audio id="bgMusic" loop preload="metadata" playsinline></audio>
-<script src="saas-config.js?v=416"></script><script src="public.js?v=416"></script>
+<script src="saas-config.js?v=417"></script><script src="public.js?v=417"></script>
 </body></html>
