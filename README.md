@@ -1,41 +1,31 @@
-# Jemputan V4.18 — Clean GitHub Token Edition
+# Jemputan V4.19 — Bingkai Bunga WhatsApp Dikemaskan
 
-Versi ini dibersihkan kepada fail runtime sahaja. Tiada Cloudflare Worker, Wrangler atau Google Cloud.
+## Apa yang berubah
+- Preview WhatsApp menggunakan latar biru lembut yang sepadan dengan Blue Serenity.
+- Bingkai bunga telus baharu dipaparkan di atas imej, sejajar tepat pada kanvas 1200 × 630.
+- Bunga diletakkan pada empat penjuru dan dedaun mengikut garisan bingkai emas; ruang tengah kekal lapang.
+- Nama pengantin, Bismillah, tajuk, tagline dan butang masih dilukis daripada data Dashboard pada setiap perubahan. Tiada nama dibakar ke dalam aset latar.
+- Bingkai bunga diwajibkan dimuatkan. Jika aset tiada, Dashboard memaparkan ralat yang jelas dan tidak menerbitkan imej tanpa bingkai secara senyap.
+- Cache key aset dan skrip frontend dinaikkan kepada V4.19.
+- Fail latar share V4.18 yang lama dibuang kerana tidak digunakan lagi.
 
-## Kandungan
-- `index.html`, `admin.js`: Dashboard, editor dan pratonton langsung.
-- `invite.html`, `public.js`: kad jemputan dan semua seksyen tetamu.
-- `Code.gs`: Google Apps Script backend, upload galeri Drive dan penerbitan WhatsApp ke GitHub Pages.
-- `saas-config.js`: URL Apps Script dan URL asas GitHub Pages (tiada token di sini).
-- `assets/blue-serenity-cover-v418.jpg`: latar cover Buka Jemputan (1080×1920).
-- `assets/blue-serenity-share-v418.jpg`: latar imej WhatsApp (1200×630).
-- `assets/floral-couple-integrated.png`, `pink-rose-corner.png`: aset visual yang masih digunakan oleh halaman jemputan.
+## Cara pasang
+1. Extract ZIP dan salin semua kandungan folder ini ke root repository GitHub Pages pada branch yang sama seperti sebelum ini.
+2. Pastikan fail berikut ikut dimuat naik:
+   - `assets/blue-serenity-share-bg-v419.jpg`
+   - `assets/whatsapp-floral-frame-v419.png`
+3. Tunggu GitHub Pages selesai deploy.
+4. Buka Dashboard dengan hard refresh (`Ctrl + F5`).
+5. Semak tab Preview WhatsApp; status perlu menyatakan bingkai bunga berjaya dijana.
+6. Tekan Terbitkan semula. Sistem akan menghasilkan pautan versi baharu supaya WhatsApp mendapatkan imej baharu.
 
-## Pasang pada GitHub Pages
-1. Buat salinan/backup repository `kad-kahwin` dahulu.
-2. Extract ZIP ini **terus ke root repository tempatan** (contoh `C:\Users\geena\Desktop\Kad Kahwin`). Jangan letak fail di dalam subfolder kedua bernama `Kad Kahwin`.
-3. Pastikan `index.html` berada terus pada root repository, bersama `invite.html`, `admin.js`, `public.js`, `Code.gs` dan folder `assets`.
-4. Commit dan push ke branch `main`. Pastikan GitHub Pages menerbitkan branch `main` dari folder `/ (root)`.
+## Backend
+- Tiada perubahan Apps Script diperlukan: Code.gs V4.18 sudah menerima JPEG base64 dan menerbitkan imej serta halaman metadata melalui GitHub Contents API.
+- Kekalkan Script Properties sedia ada (`GITHUB_TOKEN`, `GITHUB_OWNER`, `GITHUB_REPO`, `GITHUB_BRANCH`, `GITHUB_PAGES_BASE`).
+- Tiada Cloudflare, Worker, Wrangler atau Google Cloud.
 
-## Apps Script
-1. Salin kandungan `Code.gs` ke projek Apps Script yang digunakan oleh Jemputan.
-2. Jika menggunakan `appsscript.json` melalui clasp, gantikan manifest dengan fail yang disertakan. Jika edit dalam editor web, pastikan scope Sheets, Drive, external request dan script storage tersedia.
-3. Dalam Script Properties, kekalkan nilai berikut: `GITHUB_TOKEN`, `GITHUB_OWNER=fazleyabdulaziz-beep`, `GITHUB_REPO=kad-kahwin`, `GITHUB_BRANCH=main`, `GITHUB_PAGES_BASE=https://fazleyabdulaziz-beep.github.io/kad-kahwin/`. Jangan masukkan token ke mana-mana fail frontend.
-4. Jalankan `testGitHubPreviewConnection()` dari editor Apps Script. Ia mengesahkan repository dan tetapan GitHub Pages.
-5. Deploy Apps Script sebagai Web App → Execute as: Me → Access: Anyone → New version. Pastikan `API_URL` di `saas-config.js` ialah URL deployment `/exec` yang aktif.
-
-## Preview WhatsApp
-- Cover Buka Jemputan sentiasa menggunakan Blue Serenity, tanpa bergantung pada tema halaman dalam.
-- Dashboard menjana imej JPEG 1200×630 daripada artwork cover Blue Serenity dan teks terkini.
-- Imej dikompres secara automatik sehingga maksimum 560 KB.
-- Apps Script memuat naik JPEG dengan nama versi unik dan halaman `s/<slug>/<version>/index.html`.
-- Halaman tersebut mengandungi `og:title`, `og:description`, `og:image` (URL HTTPS mutlak), jenis `image/jpeg` dan ukuran 1200×630.
-- Penerbitan hanya disahkan berjaya selepas Apps Script boleh membaca semula halaman metadata dan imej daripada GitHub Pages secara awam. Semakan ini boleh mengambil masa sekitar 1–2 minit; timeout browser untuk tindakan Terbitkan telah dilanjutkan supaya request tidak terputus selepas 30 saat.
-- Selepas publish berjaya, gunakan pautan baharu yang diberikan. WhatsApp boleh menyimpan preview lama bagi URL yang pernah dikongsi.
-
-## Fungsi test / diagnostik
-- `testGitHubPreviewConnection()` — uji token, repo dan GitHub Pages.
-- Tekan **Terbitkan** pada Dashboard — sistem semak upload, kemudian mengesahkan URL halaman dan JPEG boleh diakses secara awam.
-
-## Fail yang sengaja tidak disertakan
-README lama V2–V4.17, fail `admin.html`/`login.html` pendua, SVG eksperimen yang tidak digunakan, fail preview PNG ujian, dan artwork contoh tidak berkaitan. Fail data dan fungsi aktif dikekalkan.
+## Semakan
+- JavaScript syntax: diperiksa dengan `node --check`.
+- HTML references: cache keys dinaikkan ke V4.19.
+- Artwork: latar 1200×630, bingkai PNG telus 1200×630.
+- Preview komposit diuji secara tempatan; ujian GitHub/WhatsApp live memerlukan deployment pengguna.

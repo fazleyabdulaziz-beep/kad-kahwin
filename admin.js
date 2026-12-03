@@ -121,7 +121,7 @@
    $('waPreviewTitle').textContent=names+' | Jemputan Walimatulurus';
    $('waPreviewDesc').textContent=[c.coverTagline,formatEventDate(c.eventDate),c.venueName,c.venueAddress].filter(Boolean).join(' · ')||'Jemputan digital untuk meraikan hari bahagia.';
    let host='Pautan jemputan';try{host=new URL(shareUrl(c.slug||current?.slug||'',c.shareVersion||'')).host;}catch(e){}$('waPreviewDomain').textContent=host;
-   if(status){status.classList.toggle('error',!!window.__waPreviewFallbackUsed);status.textContent=window.__waPreviewFallbackUsed?'Pratonton dipaparkan menggunakan latar sandaran. Semak fail aset V4.18 di GitHub Pages.':'Pratonton WhatsApp berjaya dijana daripada artwork cover Blue Serenity.';}
+   if(status){status.classList.toggle('error',!!window.__waPreviewFallbackUsed);status.textContent=window.__waPreviewFallbackUsed?'Pratonton dipaparkan menggunakan latar sandaran. Semak fail latar V4.19 di GitHub Pages.':'Pratonton WhatsApp berjaya dijana dengan bingkai bunga yang sejajar pada bingkai emas.';}
   }catch(e){
    console.warn('WhatsApp preview:',e);
    if(seq!==pvRenderSeq)return;
@@ -149,20 +149,24 @@
  $('copyLink').onclick=()=>{const i=$('linkInput');(navigator.clipboard?navigator.clipboard.writeText(i.value):Promise.reject()).catch(()=>{i.select();document.execCommand('copy');}).then(()=>toast('Pautan disalin'));};
  async function saveDraft(){if(!current)throw new Error('Select a wedding first.');const c=readForm();const r=await call('saveDraft',{weddingId:current.id,content:c});content=r.content;current.slug=c.slug;$('editorSlug').textContent='Slug jemputan: '+c.slug;await refresh();return c;}
  $('saveBtn').onclick=e=>busy(e.currentTarget,'Menyimpan…',async()=>{try{await saveDraft();toast('Draf berjaya disimpan');}catch(x){toast(x.message);}});
- let blueCoverShareArtPromise=null;
+ let blueCoverShareArtPromise=null,whatsappFloralFramePromise=null;
   function loadImageAsset(path,label,expectedW,expectedH){
   return new Promise((resolve,reject)=>{
    const img=new Image();let finished=false;
    const timer=setTimeout(()=>finish(new Error(label+' mengambil masa terlalu lama untuk dimuatkan.')),7000);
    function finish(err){if(finished)return;finished=true;clearTimeout(timer);if(err)reject(err);else resolve(img);}
    img.onload=()=>{if((expectedW&&img.naturalWidth!==expectedW)||(expectedH&&img.naturalHeight!==expectedH))finish(new Error('Saiz aset '+label+' tidak sah.'));else finish();};
-   img.onerror=()=>finish(new Error(label+' tidak dapat dimuatkan. Pastikan fail aset V4.18 dimuat naik pada root repository GitHub Pages.'));
-   img.src=new URL(path+'?v=418',document.baseURI).href;
+   img.onerror=()=>finish(new Error(label+' tidak dapat dimuatkan. Pastikan fail aset V4.19 dimuat naik ke repository GitHub Pages dan deployment telah selesai.'));
+   img.src=new URL(path+'?v=419',document.baseURI).href;
   });
  }
  function loadBlueCoverShareArt(){
-  if(!blueCoverShareArtPromise)blueCoverShareArtPromise=loadImageAsset('assets/blue-serenity-share-v418.jpg','Latar Blue Serenity WhatsApp',1200,630).catch(e=>{blueCoverShareArtPromise=null;throw e;});
+  if(!blueCoverShareArtPromise)blueCoverShareArtPromise=loadImageAsset('assets/blue-serenity-share-bg-v419.jpg','Latar biru lembut WhatsApp',1200,630).catch(e=>{blueCoverShareArtPromise=null;throw e;});
   return blueCoverShareArtPromise;
+ }
+ function loadWhatsAppFloralFrame(){
+  if(!whatsappFloralFramePromise)whatsappFloralFramePromise=loadImageAsset('assets/whatsapp-floral-frame-v419.png','Bingkai bunga WhatsApp',1200,630).catch(e=>{whatsappFloralFramePromise=null;throw e;});
+  return whatsappFloralFramePromise;
  }
  async function waitForInvitationFonts(){
   if(!document.fonts)return;
@@ -175,21 +179,23 @@
   await Promise.race([Promise.allSettled(fontJobs),new Promise(resolve=>setTimeout(resolve,1600))]);
  }
  function drawBlueSerenityFallbackBackground(g,W,H){
-  const bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,'#F7FBFE');bg.addColorStop(.55,'#E7F1F8');bg.addColorStop(1,'#D5E6F1');g.fillStyle=bg;g.fillRect(0,0,W,H);
-  g.save();g.strokeStyle='rgba(185,154,104,.55)';g.lineWidth=2;roundRect(g,20,18,W-40,H-36,28);g.stroke();roundRect(g,30,28,W-60,H-56,22);g.stroke();
-  g.strokeStyle='rgba(110,148,177,.4)';g.lineWidth=2;
-  function leaf(x,y,a){g.save();g.translate(x,y);g.rotate(a);g.beginPath();g.moveTo(0,0);g.bezierCurveTo(24,-28,52,-28,66,0);g.bezierCurveTo(48,27,22,26,0,0);g.stroke();g.beginPath();g.moveTo(0,0);g.lineTo(66,0);g.stroke();g.restore();}
-  for(let i=0;i<5;i++){leaf(36+i*24,80+i*25,-.55);leaf(W-36-i*24,H-80-i*25,2.5);}
-  g.strokeStyle='rgba(185,154,104,.72)';g.beginPath();g.moveTo(310,125);g.lineTo(890,125);g.moveTo(310,505);g.lineTo(890,505);g.stroke();g.restore();
+  // Plain fallback only; the transparent V4.19 frame is drawn separately above this.
+  const bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#EAF4FB');bg.addColorStop(.55,'#F9FCFE');bg.addColorStop(1,'#DDEBF5');g.fillStyle=bg;g.fillRect(0,0,W,H);
+  g.save();g.fillStyle='rgba(173,205,228,.28)';g.beginPath();g.moveTo(0,455);g.bezierCurveTo(190,405,310,470,480,430);g.bezierCurveTo(650,390,790,450,940,415);g.bezierCurveTo(1060,390,1135,420,1200,400);g.lineTo(1200,630);g.lineTo(0,630);g.closePath();g.fill();
+  g.fillStyle='rgba(209,229,243,.44)';g.beginPath();g.moveTo(0,515);g.bezierCurveTo(240,470,360,530,575,492);g.bezierCurveTo(790,460,990,520,1200,475);g.lineTo(1200,630);g.lineTo(0,630);g.closePath();g.fill();g.restore();
  }
  async function makeWhatsAppPreview(c,output='blob'){
   const W=1200,H=630,canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;const g=canvas.getContext('2d');
   if(!g)throw new Error('Pelayar tidak dapat menyediakan kanvas untuk preview WhatsApp.');
   await waitForInvitationFonts();
-  let coverArt=null,usedFallback=false;
-  try{coverArt=await loadBlueCoverShareArt();}catch(err){console.warn('Blue Serenity artwork fallback:',err);usedFallback=true;}
+  let coverArt=null,floralFrame=null,usedFallback=false;
+  try{coverArt=await loadBlueCoverShareArt();}catch(err){console.warn('Blue Serenity background fallback:',err);usedFallback=true;}
+  try{floralFrame=await loadWhatsAppFloralFrame();}catch(err){throw new Error('Bingkai bunga WhatsApp tidak dapat dimuatkan. Pastikan assets/whatsapp-floral-frame-v419.png telah dimuat naik ke GitHub Pages. '+(err.message||''));}
   if(coverArt)g.drawImage(coverArt,0,0,W,H);else drawBlueSerenityFallbackBackground(g,W,H);
   drawBlueSerenityWhatsAppCover(g,c,W,H);
+  // Draw the floral ornament last so its rectangular gold frame stays crisp and aligned.
+  // The transparent middle keeps every name and label editable/dynamic.
+  g.drawImage(floralFrame,0,0,W,H);
   window.__waPreviewFallbackUsed=usedFallback;
   // WhatsApp link previews are more reliable with a lightweight JPEG.
   // Keep the image at 1200x630 and below 560 KB (under WhatsApp's 600 KB ceiling).
