@@ -171,7 +171,10 @@ function testGitHubPreviewConnection(){
   }
   const repo=JSON.parse(res.getContentText());
   const branchNote=repo.default_branch&&repo.default_branch!==cfg.branch?' Default branch repository ialah '+repo.default_branch+'; pastikan GITHUB_BRANCH menunjuk branch yang digunakan oleh GitHub Pages.':'';
-  return 'GitHub berjaya dihubungi: '+repo.full_name+'. Branch sasaran: '+cfg.branch+'.'+branchNote+' Pastikan token mempunyai Contents: Read and write.';
+  // Check the public Pages URL without requiring extra 'Pages' token permissions.
+  let pagesStatus='';
+  try{const publicPage=UrlFetchApp.fetch(cfg.pagesBase,{method:'get',followRedirects:true,muteHttpExceptions:true});pagesStatus='HTTP '+publicPage.getResponseCode();if(publicPage.getResponseCode()!==200)throw new Error(pagesStatus);}catch(e){throw new Error('GitHub repository boleh dicapai tetapi laman GitHub Pages belum boleh dibuka ('+(e.message||pagesStatus)+'). Pastikan Pages diaktifkan dan GITHUB_PAGES_BASE betul.');}
+  return 'Sambungan GitHub dan GitHub Pages berjaya. Repository: '+repo.full_name+'. Branch upload: '+cfg.branch+'.'+branchNote+' URL Pages: '+cfg.pagesBase+'. Token hanya perlukan Contents: Read and write.';
 }
 
 function githubConfig_(){
@@ -217,42 +220,74 @@ function buildGitHubSharePageHtml_(w,shareUrl,imageUrl,redirectUrl){
     '<title>'+t+'</title><meta name="description" content="'+desc+'">'+
     '<link rel="canonical" href="'+url+'">'+
     '<meta property="og:type" content="website"><meta property="og:site_name" content="Jemputan">'+
-    '<meta property="og:title" content="'+t+'"><meta property="og:description" content="'+desc+'">'+
+    '<meta property="og:locale" content="ms_MY"><meta property="og:title" content="'+t+'"><meta property="og:description" content="'+desc+'">'+
     '<meta property="og:url" content="'+url+'"><meta property="og:image" content="'+img+'">'+
-    '<meta property="og:image:secure_url" content="'+img+'"><meta property="og:image:type" content="image/png"><meta property="og:image:alt" content="'+t+'">'+
+    '<meta property="og:image:secure_url" content="'+img+'"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:alt" content="'+t+'">'+
     '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'+
     '<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="'+t+'">'+
     '<meta name="twitter:description" content="'+desc+'"><meta name="twitter:image" content="'+img+'">'+
     '<meta name="robots" content="index,follow">'+
-    // Keep Open Graph metadata in the initial HTML for WhatsApp crawlers. Human visitors redirect immediately,
-    // before the body paints, so they never see a temporary text-only share page.
-    '<script>(function(){var ua=navigator.userAgent||\'\';var bot=/(WhatsApp|facebookexternalhit|Facebot|Twitterbot|LinkedInBot|Slackbot|TelegramBot|Discordbot|Pinterest|Googlebot)/i.test(ua);if(!bot){window.location.replace('+JSON.stringify(redirectUrl)+');}})();</script>'+
-    '</head><body style="margin:0;padding:0;background:#edf4fa"><noscript><main style="font-family:Arial,sans-serif;text-align:center;padding:40px 20px;color:#294b68"><h1>'+t+'</h1><p>'+desc+'</p><a href="'+target+'">Buka jemputan</a></main></noscript></body></html>';
+    // Social crawlers read the Open Graph tags from the initial HTML and do not need JavaScript.
+    // Human browsers execute this immediate redirect before any temporary body content can paint.
+    '<script>window.location.replace('+JSON.stringify(redirectUrl)+');</script>'+ 
+    '</head><body style="margin:0;background:#edf4fa"><noscript><p style="font:16px Arial,sans-serif;text-align:center;padding:40px"><a href="'+target+'">Buka jemputan</a></p></noscript></body></html>';
 }
+
 function publishGitHubSharePage_(w,version,image){
   const cfg=githubConfig_(),slug=slugify_(w.slug||'wedding');
-  const mime=String(image.mimeType||'image/png');
-  if(mime!=='image/png')throw new Error('Gambar preview WhatsApp mesti PNG.');
-  const imageBase64=String(image.data||'').replace(/^data:image\/png;base64,/i,'').replace(/\s/g,'');
+  const mime=String(image.mimeType||'');
+  if(mime!=='image/jpeg')throw new Error('Format imej WhatsApp mesti JPEG. Refresh Dashboard dan cuba terbitkan semula.');
+  const imageBase64=String(image.data||'').replace(/^data:image\/jpeg;base64,/i,'').replace(/\s/g,'');
   if(!imageBase64)throw new Error('Data gambar preview tiada. Cuba tekan Terbitkan semula.');
   let bytes;
   try{bytes=Utilities.base64Decode(imageBase64);}catch(e){throw new Error('Data gambar preview tidak sah.');}
-  if(bytes.length>2*1024*1024)throw new Error('Gambar preview melebihi 2 MB. Cuba kurangkan saiz preview.');
+  if(bytes.length>560*1024)throw new Error('Gambar preview melebihi 560 KB. WhatsApp mungkin tidak memaparkan imej yang terlalu besar.');
   const safeVersion=String(version||Date.now()).replace(/[^0-9a-zA-Z-]/g,'');
   // Publish immutable versioned paths. WhatsApp and other social crawlers can cache
   // the old image aggressively; a fresh pathname guarantees the new floral artwork is fetched.
-  const imagePath='assets/share-previews/'+slug+'-'+safeVersion+'.png';
+  const imagePath='assets/share-previews/'+slug+'-'+safeVersion+'.jpg';
   const sharePath='s/'+slug+'/'+safeVersion+'/';
   const imageUrl=cfg.pagesBase+imagePath;
   const shareUrl=cfg.pagesBase+sharePath;
   const redirectUrl=cfg.pagesBase+'invite.html?w='+encodeURIComponent(slug);
-  githubPutBase64File_(cfg,imagePath,imageBase64,'Jemputan: publish WhatsApp preview '+slug+' '+safeVersion);
+  githubPutBase64File_(cfg,imagePath,imageBase64,'Jemputan: publish WhatsApp JPEG preview '+slug+' '+safeVersion);
   const html=buildGitHubSharePageHtml_(w,shareUrl,imageUrl,redirectUrl);
   const htmlBase64=Utilities.base64Encode(Utilities.newBlob(html,'text/html','index.html').getBytes());
   const pagePath=sharePath+'index.html';
   githubPutBase64File_(cfg,pagePath,htmlBase64,'Jemputan: publish WhatsApp share page '+slug+' '+safeVersion);
+  verifyGitHubPagesShare_(shareUrl,imageUrl,titleForShare_(w),safeVersion);
   return {shareUrl:shareUrl,imageUrl:imageUrl,pagePath:pagePath};
 }
+function titleForShare_(w){
+  const couple=[String(w.groomName||'').trim(),String(w.brideName||'').trim()].filter(Boolean).join(' & ')||String(w.title||'Jemputan Digital Walimatulurus');
+  return couple+' | '+String(w.coverTitle||'Jemputan Walimatulurus').replace(/\s+/g,' ').trim();
+}
+/** Wait until GitHub Pages serves the just-uploaded metadata page and its public JPEG. */
+function verifyGitHubPagesShare_(shareUrl,imageUrl,expectedTitle,version){
+  const check='?verify='+encodeURIComponent(version)+'-'+Date.now();
+  let lastPage='belum tersedia',lastImage='belum tersedia';
+  for(let i=0;i<40;i++){
+    try{
+      const pageRes=UrlFetchApp.fetch(shareUrl+check,{method:'get',followRedirects:true,muteHttpExceptions:true,headers:{'Cache-Control':'no-cache'}});
+      const ps=pageRes.getResponseCode();
+      if(ps===200){
+        const html=pageRes.getContentText();
+        if(html.indexOf('property="og:title"')>=0&&html.indexOf('property="og:image"')>=0&&html.indexOf(escapeHtml_(expectedTitle))>=0)lastPage='OK';
+        else lastPage='HTML 200 tetapi metadata Open Graph tidak lengkap';
+      }else lastPage='HTTP '+ps;
+    }catch(e){lastPage=String(e.message||e);}
+    try{
+      const imageRes=UrlFetchApp.fetch(imageUrl+check,{method:'get',followRedirects:true,muteHttpExceptions:true,headers:{'Cache-Control':'no-cache'}});
+      const is=imageRes.getResponseCode(),headers=imageRes.getAllHeaders(),ct=String(headers['Content-Type']||headers['content-type']||'').toLowerCase(),length=imageRes.getContent().length;
+      if(is===200&&ct.indexOf('image/jpeg')>=0&&length>1000&&length<=560*1024)lastImage='OK';
+      else lastImage='HTTP '+is+', '+(ct||'jenis fail tidak diketahui')+', '+length+' bytes';
+    }catch(e){lastImage=String(e.message||e);}
+    if(lastPage==='OK'&&lastImage==='OK')return true;
+    Utilities.sleep(2000);
+  }
+  throw new Error('GitHub menerima fail, tetapi GitHub Pages belum dapat menghidangkan preview secara awam. Halaman: '+lastPage+'. Imej: '+lastImage+'. Semak Pages → Deployments dan pastikan sumber Pages menggunakan branch '+githubConfig_().branch+'. Cuba Terbitkan semula selepas Pages selesai deploy.');
+}
+
 function publicWedding_(slug){
   const row=findWeddingBySlug_(slug); if(!row||row.status!=='published'||!row.published_json) throw new Error('Jemputan tidak dijumpai atau belum diterbitkan.');
   return {ok:true,wedding:JSON.parse(row.published_json),slug:row.slug};
